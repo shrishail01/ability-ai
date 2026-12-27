@@ -186,9 +186,12 @@ export function Footer() {
 
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p>{footer.copyrightText}</p>
-          <p className="text-slate-500">
-            Vijayapura · Pune · Built by Aibility
-          </p>
+          <div className="flex items-center gap-4 text-slate-500">
+            <span>Vijayapura · Pune · Built by Aibility</span>
+            <Link to="/admin" className="text-slate-400 hover:text-white transition-colors">
+              Admin
+            </Link>
+          </div>
         </div>
       </div>
 

@@ -48,14 +48,14 @@ export function Navbar() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-4">
-        {/* Left: Brand */}
+        {/* Left: Brand Logo */}
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
-          className="flex items-center gap-2.5 shrink-0 focus-visible:outline-2"
+          className="flex items-center shrink-0 focus-visible:outline-2"
           aria-label={`${design.brandName} Home`}
         >
-          <span className="h-9 px-2.5 rounded-lg bg-white flex items-center justify-center shadow-xs border border-black/5">
+          <span className="h-9 px-3 rounded-lg bg-white flex items-center justify-center shadow-xs border border-black/5">
             <img
               src={logoImg}
               alt={`${design.brandName} logo`}
@@ -64,25 +64,29 @@ export function Navbar() {
               height={20}
             />
           </span>
-          <span className="hidden xl:inline-block text-[11px] font-medium tracking-[0.14em] uppercase opacity-75">
-            {design.brandMessage}
-          </span>
         </Link>
 
-        {/* Center: Navigation Links */}
-        <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
+        {/* Center: Clean Single-Line Navigation Links */}
+        <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1 xl:gap-2">
           {navItems.map((item) => {
             const active = isActive(item.href);
             const isExternal = item.openInNewTab || item.href.startsWith("http");
-            const baseClass = `group px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 relative ${
+            const baseClass = `group whitespace-nowrap px-3 py-2 text-[13.5px] font-medium rounded-lg transition-all duration-200 relative ${
               useDarkChrome
                 ? active
-                  ? "text-white bg-white/10"
-                  : "text-slate-200 hover:text-white hover:bg-white/10"
+                  ? "bg-white/10 font-semibold"
+                  : "hover:bg-white/10"
                 : active
-                  ? "text-[#101828] bg-[#F5F7FA]"
-                  : "text-[#475467] hover:text-[#101828] hover:bg-[#F5F7FA]"
+                  ? "bg-[#F5F7FA] font-semibold"
+                  : "hover:bg-[#F5F7FA]"
             }`;
+            const linkColor = useDarkChrome
+              ? active
+                ? "#FFFFFF"
+                : "#E2E8F0"
+              : active
+                ? "#101828"
+                : "#475467";
 
             if (isExternal) {
               return (
@@ -91,6 +95,7 @@ export function Navbar() {
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
+                  style={{ color: linkColor }}
                   className={baseClass}
                 >
                   {item.label}
@@ -102,6 +107,7 @@ export function Navbar() {
               <Link
                 key={`${item.label}-${item.href}`}
                 to={item.href}
+                style={{ color: linkColor }}
                 className={baseClass}
                 aria-current={active ? "page" : undefined}
               >
@@ -119,19 +125,6 @@ export function Navbar() {
 
         {/* Right: Primary WhatsApp CTA + Mobile Trigger */}
         <div className="flex items-center gap-2.5 shrink-0">
-          <Link
-            to="/admin"
-            className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-              useDarkChrome
-                ? "text-slate-300 hover:text-white hover:bg-white/10"
-                : "text-[#475467] hover:text-[#101828] hover:bg-[#F5F7FA]"
-            }`}
-            title="Admin Workspace"
-          >
-            <Shield className="h-3.5 w-3.5" />
-            <span>Admin</span>
-          </Link>
-
           {ctaNavItem && (
             ctaNavItem.href.startsWith("http") ? (
               <a
