@@ -7,6 +7,8 @@ import { ArrowRight, ArrowUpRight, Compass, MapPin, ShieldCheck } from "lucide-r
 import { SeoHead } from "../components/shared/SeoHead";
 import { CmsErrorBoundary } from "../components/shared/CmsErrorBoundary";
 import { useCmsRuntime } from "../components/shared/DesignSystemProvider";
+import { InteractiveCard } from "../components/shared/InteractiveCard";
+import { ScrollProgressBar, ScrollReveal } from "../components/shared/ScrollMotion";
 
 function AboutView({
   leaders,
@@ -18,6 +20,7 @@ function AboutView({
 
   return (
     <main className="min-h-screen bg-white text-[#101828] overflow-x-clip">
+      <ScrollProgressBar />
       <SeoHead
         route="/about"
         title="About Aibility | Believe. Build. Belong."
@@ -105,11 +108,13 @@ function AboutView({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {leaders.map((leader) => (
-              <div
-                key={leader.name}
-                className="p-7 rounded-2xl border border-[#E4E8F0] bg-[#F8FAFC] flex flex-col sm:flex-row items-start gap-6"
-              >
+            {leaders.map((leader, idx) => (
+              <ScrollReveal key={leader.name} delay={idx * 0.08}>
+                <InteractiveCard
+                  spotlightColor="rgba(201, 154, 46, 0.14)"
+                  className="p-7 rounded-2xl border border-[#E4E8F0] hover:border-[#C99A2E]/70 bg-[#F8FAFC] hover:bg-white hover:shadow-lg h-full group"
+                >
+                  <div className="flex flex-col sm:flex-row items-start gap-6">
                 {leader.photoUrl ? (
                   <img
                     src={leader.photoUrl}
@@ -146,7 +151,9 @@ function AboutView({
                     </a>
                   )}
                 </div>
-              </div>
+                  </div>
+                </InteractiveCard>
+              </ScrollReveal>
             ))}
           </div>
         </div>

@@ -74,11 +74,11 @@ export function Navbar() {
           {navItems.map((item) => {
             const active = isActive(item.href);
             const isExternal = item.openInNewTab || item.href.startsWith("http");
-            const baseClass = `px-3 py-2 text-sm font-medium rounded-lg transition-colors relative ${
+            const baseClass = `group px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 relative ${
               useDarkChrome
                 ? active
                   ? "text-white bg-white/10"
-                  : "text-slate-200 hover:text-white hover:bg-white/5"
+                  : "text-slate-200 hover:text-white hover:bg-white/10"
                 : active
                   ? "text-[#101828] bg-[#F5F7FA]"
                   : "text-[#475467] hover:text-[#101828] hover:bg-[#F5F7FA]"
@@ -106,12 +106,12 @@ export function Navbar() {
                 aria-current={active ? "page" : undefined}
               >
                 {item.label}
-                {active && (
-                  <span
-                    className="absolute bottom-1 left-3 right-3 h-0.5 rounded-full bg-[#C99A2E]"
-                    aria-hidden="true"
-                  />
-                )}
+                <span
+                  className={`absolute bottom-1 left-3 right-3 h-0.5 rounded-full bg-[#C99A2E] transition-transform duration-200 origin-left ${
+                    active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                  }`}
+                  aria-hidden="true"
+                />
               </Link>
             );
           })}

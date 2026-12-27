@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { SeoHead } from "../components/shared/SeoHead";
 import { CmsErrorBoundary } from "../components/shared/CmsErrorBoundary";
+import { ScrollProgressBar, ScrollReveal } from "../components/shared/ScrollMotion";
+import { InteractiveCard } from "../components/shared/InteractiveCard";
 
 interface MonthRow {
   monthSlug: string;
@@ -68,6 +70,7 @@ function HighlightsView({
 
   return (
     <main className="min-h-screen bg-white text-[#101828]">
+      <ScrollProgressBar />
       <SeoHead
         route="/highlights"
         title="Aibility Highlights | Monthly Achievements & Innovation Journal"
@@ -221,12 +224,16 @@ function HighlightsView({
               )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filtered.map((item) => (
-                  <Link
-                    key={item.slug}
-                    to={`/highlights/${item.slug}`}
-                    className="rounded-2xl bg-white border border-[#E4E8F0] overflow-hidden flex flex-col justify-between hover:border-[#C99A2E]/70 transition-colors"
-                  >
+                {filtered.map((item, idx) => (
+                  <ScrollReveal key={item.slug} delay={idx * 0.05}>
+                    <InteractiveCard
+                      spotlightColor="rgba(201, 154, 46, 0.12)"
+                      className="rounded-2xl bg-white border border-[#E4E8F0] hover:border-[#C99A2E]/70 hover:shadow-lg h-full group"
+                    >
+                      <Link
+                        to={`/highlights/${item.slug}`}
+                        className="flex flex-col justify-between h-full"
+                      >
                     <div>
                       {item.coverImage && (
                         <img
@@ -259,7 +266,9 @@ function HighlightsView({
                         </span>
                       )}
                     </div>
-                  </Link>
+                      </Link>
+                    </InteractiveCard>
+                  </ScrollReveal>
                 ))}
               </div>
             </>

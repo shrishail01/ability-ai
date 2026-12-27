@@ -16,6 +16,8 @@ import {
 import { SeoHead } from "../components/shared/SeoHead";
 import { CmsErrorBoundary } from "../components/shared/CmsErrorBoundary";
 import { useCmsRuntime } from "../components/shared/DesignSystemProvider";
+import { InteractiveCard } from "../components/shared/InteractiveCard";
+import { ScrollProgressBar, ScrollReveal } from "../components/shared/ScrollMotion";
 
 const INSTITUTIONAL_BENEFITS = [
   {
@@ -100,6 +102,7 @@ ${form.message}`;
 
   return (
     <main className="min-h-screen bg-white text-[#101828]">
+      <ScrollProgressBar />
       <SeoHead
         route="/for-colleges"
         title="For Colleges & Youth Connect | Aibility — Campus AI Programs & CodeBharat"
@@ -134,11 +137,13 @@ ${form.message}`;
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {items
               .filter((c) => c.status === "published")
-              .map((item) => (
-                <article
-                  key={item.slug}
-                  className="rounded-2xl bg-white border border-[#E4E8F0] p-7 flex flex-col justify-between gap-5"
-                >
+              .map((item, idx) => (
+                <ScrollReveal key={item.slug} delay={idx * 0.06}>
+                  <InteractiveCard
+                    spotlightColor="rgba(201, 154, 46, 0.14)"
+                    className="rounded-2xl bg-white border border-[#E4E8F0] hover:border-[#C99A2E]/70 hover:shadow-lg p-7 h-full group"
+                  >
+                    <article className="flex flex-col justify-between gap-5 h-full">
                   <div className="space-y-3">
                     {item.coverImage && (
                       <img
@@ -171,7 +176,9 @@ ${form.message}`;
                       ))}
                     </ul>
                   </div>
-                </article>
+                    </article>
+                  </InteractiveCard>
+                </ScrollReveal>
               ))}
           </div>
         </div>

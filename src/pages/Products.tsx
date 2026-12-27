@@ -6,6 +6,8 @@ import { DEFAULT_PRODUCTS, ProductRecord } from "../lib/defaultCmsData";
 import { ArrowRight, ArrowUpRight, CheckCircle2, Layers } from "lucide-react";
 import { SeoHead } from "../components/shared/SeoHead";
 import { CmsErrorBoundary } from "../components/shared/CmsErrorBoundary";
+import { InteractiveCard } from "../components/shared/InteractiveCard";
+import { ScrollProgressBar, ScrollReveal } from "../components/shared/ScrollMotion";
 
 function ProductsContent({ items }: { items: ProductRecord[] }) {
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -19,6 +21,7 @@ function ProductsContent({ items }: { items: ProductRecord[] }) {
 
   return (
     <main className="min-h-screen bg-white text-[#101828]">
+      <ScrollProgressBar />
       <SeoHead
         route="/products"
         title="Products | Aibility — Ascend, GuruShakti, ClinicDoot, TapBill & AI Systems"
@@ -63,10 +66,13 @@ function ProductsContent({ items }: { items: ProductRecord[] }) {
 
           <div className="space-y-8">
             {visible.map((product, idx) => (
-              <article
-                key={product.slug}
-                className="rounded-2xl bg-white border border-[#E4E8F0] overflow-hidden shadow-xs grid grid-cols-1 lg:grid-cols-12"
-              >
+              <ScrollReveal key={product.slug} delay={idx * 0.05}>
+                <InteractiveCard
+                  spotlightColor="rgba(59, 107, 255, 0.10)"
+                  tiltStrength={2.5}
+                  className="rounded-2xl bg-white border border-[#E4E8F0] hover:border-[#C99A2E]/70 hover:shadow-xl shadow-xs group"
+                >
+                  <article className="grid grid-cols-1 lg:grid-cols-12">
                 <div className="lg:col-span-5 bg-[#101828] text-white p-7 sm:p-9 flex flex-col justify-between gap-6">
                   {product.coverImage ? (
                     <img
@@ -155,14 +161,16 @@ function ProductsContent({ items }: { items: ProductRecord[] }) {
                     ) : (
                       <Link
                         to={`/contact?topic=${encodeURIComponent(product.name)}`}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-[#CBD5E1] text-[#101828] text-sm font-semibold hover:bg-[#F5F7FA] transition-colors"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-[#CBD5E1] text-[#101828] text-sm font-semibold hover:bg-[#F5F7FA] hover:border-[#101828] transition-colors"
                       >
                         <span>{product.ctaLabel || "Request Walkthrough"}</span>
                       </Link>
                     )}
                   </div>
                 </div>
-              </article>
+                  </article>
+                </InteractiveCard>
+              </ScrollReveal>
             ))}
           </div>
         </div>

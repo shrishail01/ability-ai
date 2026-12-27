@@ -11,6 +11,7 @@ import {
 } from "../lib/defaultCmsData";
 import { DynamicHomeData, DynamicPageSection } from "../components/home/HomeSections";
 import { CmsErrorBoundary } from "../components/shared/CmsErrorBoundary";
+import { ScrollProgressBar } from "../components/shared/ScrollMotion";
 import { SeoHead } from "../components/shared/SeoHead";
 
 function HomePageRenderer({
@@ -22,6 +23,7 @@ function HomePageRenderer({
 }) {
   return (
     <main className="min-h-screen bg-white text-[#101828]">
+      <ScrollProgressBar />
       <SeoHead
         route="/"
         title="Aibility — Believe. Build. Belong. | Practical AI Education & Products"

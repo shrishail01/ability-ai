@@ -5,12 +5,15 @@ import { DEFAULT_PROGRAMS, ProgramRecord } from "../lib/defaultCmsData";
 import { ArrowRight, CheckCircle2, Clock, GraduationCap } from "lucide-react";
 import { SeoHead } from "../components/shared/SeoHead";
 import { CmsErrorBoundary } from "../components/shared/CmsErrorBoundary";
+import { InteractiveCard } from "../components/shared/InteractiveCard";
+import { ScrollProgressBar, ScrollReveal } from "../components/shared/ScrollMotion";
 
 function ProgramsContent({ items }: { items: ProgramRecord[] }) {
   const published = items.filter((p) => p.status === "published");
 
   return (
     <main className="min-h-screen bg-white text-[#101828]">
+      <ScrollProgressBar />
       <SeoHead
         route="/programs"
         title="Programs | Aibility — Hands-on AI Training, Hackathon Cohort, Cybersecurity & ORBIT"
@@ -35,10 +38,13 @@ function ProgramsContent({ items }: { items: ProgramRecord[] }) {
       <section className="py-16 sm:py-20 bg-[#F5F7FA]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           {published.map((program, idx) => (
-            <article
-              key={program.slug}
-              className="rounded-2xl bg-white border border-[#E4E8F0] p-7 sm:p-9 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
-            >
+            <ScrollReveal key={program.slug} delay={idx * 0.05}>
+              <InteractiveCard
+                spotlightColor="rgba(201, 154, 46, 0.12)"
+                tiltStrength={2.5}
+                className="rounded-2xl bg-white border border-[#E4E8F0] hover:border-[#C99A2E]/70 hover:shadow-xl p-7 sm:p-9 shadow-xs group"
+              >
+                <article className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-7 space-y-4">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-xs font-mono font-bold text-[#C99A2E]">
@@ -115,7 +121,9 @@ function ProgramsContent({ items }: { items: ProgramRecord[] }) {
                   ))}
                 </ul>
               </div>
-            </article>
+                </article>
+              </InteractiveCard>
+            </ScrollReveal>
           ))}
         </div>
       </section>

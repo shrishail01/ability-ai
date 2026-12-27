@@ -18,6 +18,8 @@ import { SeoHead } from "../components/shared/SeoHead";
 import { VideoPlayer } from "../components/shared/VideoPlayer";
 import { CmsErrorBoundary } from "../components/shared/CmsErrorBoundary";
 import { useCmsRuntime } from "../components/shared/DesignSystemProvider";
+import { InteractiveCard } from "../components/shared/InteractiveCard";
+import { ScrollProgressBar, ScrollReveal } from "../components/shared/ScrollMotion";
 
 function CommunityContent({
   items,
@@ -46,6 +48,7 @@ function CommunityContent({
 
   return (
     <main className="min-h-screen bg-white text-[#101828]">
+      <ScrollProgressBar />
       <SeoHead
         route="/community"
         title="Community & Media | Aibility — WhatsApp Network, @aibility.ai & Vijayapura Events"
@@ -129,10 +132,12 @@ function CommunityContent({
             {items
               .filter((i) => i.status === "published")
               .map((item, idx) => (
-                <article
-                  key={`${item.title}-${idx}`}
-                  className="rounded-2xl border border-[#E4E8F0] bg-[#F8FAFC] overflow-hidden flex flex-col justify-between"
-                >
+                <ScrollReveal key={`${item.title}-${idx}`} delay={idx * 0.06}>
+                  <InteractiveCard
+                    spotlightColor="rgba(59, 107, 255, 0.12)"
+                    className="rounded-2xl border border-[#E4E8F0] hover:border-[#C99A2E]/70 bg-[#F8FAFC] hover:bg-white hover:shadow-lg h-full group"
+                  >
+                    <article className="flex flex-col justify-between h-full">
                   <div>
                     {item.imageUrl && (
                       <img
@@ -185,7 +190,9 @@ function CommunityContent({
                       )
                     )}
                   </div>
-                </article>
+                    </article>
+                  </InteractiveCard>
+                </ScrollReveal>
               ))}
           </div>
         </div>
