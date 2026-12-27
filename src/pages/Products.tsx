@@ -95,12 +95,12 @@ function ProductsContent({ items }: { items: ProductRecord[] }) {
                       className="grid grid-cols-1 lg:grid-cols-12"
                     >
                       <div className="lg:col-span-5 bg-[#101828] text-white p-7 sm:p-9 flex flex-col justify-between gap-6">
-                        {product.coverImage ? (
+                        {(product.coverImage || product.screenshots?.[0]) ? (
                           <img
-                            src={product.coverImage}
+                            src={product.coverImage || product.screenshots[0]}
                             alt={product.name}
                             loading="lazy"
-                            className="w-full aspect-video object-cover rounded-xl border border-white/10"
+                            className="w-full aspect-video object-cover rounded-xl border border-white/10 transition-transform duration-500 group-hover:scale-[1.02]"
                           />
                         ) : (
                           <div className="rounded-xl border border-white/15 bg-[#17243A] p-6 space-y-4">

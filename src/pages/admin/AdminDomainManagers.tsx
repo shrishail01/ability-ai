@@ -250,9 +250,18 @@ export function AdminProductsPage() {
                 </option>
               ))}
             </select>
-            <div className="md:col-span-2 flex flex-wrap items-center gap-4">
-              <label className="text-xs font-medium text-[#475467]">
-                Upload Cover Image:
+            <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[#E4E8F0]">
+              <div className="space-y-2">
+                <label className="block text-xs font-semibold text-[#344054]">
+                  Card Cover Photo (Shown on Product Card)
+                </label>
+                <input
+                  type="text"
+                  placeholder="Or paste photo URL / /products/..."
+                  value={editing.coverImage || ""}
+                  onChange={(e) => setEditing({ ...editing, coverImage: e.target.value })}
+                  className="w-full h-9 px-3 rounded-lg border border-[#E4E8F0] text-xs"
+                />
                 <input
                   type="file"
                   accept="image/*"
@@ -264,15 +273,46 @@ export function AdminProductsPage() {
                     try {
                       const sid = await uploadToConvex(file, () => getUploadUrl({}));
                       setEditing((prev) => ({ ...prev, coverImage: sid }));
-                      toast.success("Cover uploaded.");
+                      toast.success("Card photo uploaded.");
                     } finally {
                       setUploading(false);
                     }
                   }}
-                  className="ml-3 text-xs"
+                  className="text-xs block"
                 />
-              </label>
-              {uploading && <Loader2 className="h-4 w-4 animate-spin text-[#C99A2E]" />}
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-xs font-semibold text-[#344054]">
+                  Additional Product Screenshots ({(editing.screenshots || []).length})
+                </label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  disabled={uploading}
+                  onChange={async (e) => {
+                    const files = e.target.files;
+                    if (!files || files.length === 0) return;
+                    setUploading(true);
+                    try {
+                      const uploadedIds: string[] = [];
+                      for (let i = 0; i < files.length; i++) {
+                        uploadedIds.push(await uploadToConvex(files[i], () => getUploadUrl({})));
+                      }
+                      setEditing((prev) => ({
+                        ...prev,
+                        screenshots: [...(prev?.screenshots || []), ...uploadedIds],
+                      }));
+                      toast.success(`${uploadedIds.length} screenshot(s) uploaded.`);
+                    } finally {
+                      setUploading(false);
+                    }
+                  }}
+                  className="text-xs block"
+                />
+                {uploading && <Loader2 className="h-4 w-4 animate-spin text-[#C99A2E]" />}
+              </div>
             </div>
           </div>
 

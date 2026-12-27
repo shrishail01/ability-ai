@@ -429,6 +429,17 @@ function InteractiveProductsStage({
                       {activeProduct.fullDescription}
                     </p>
 
+                    {(activeProduct.coverImage || activeProduct.screenshots?.[0]) && (
+                      <div className="rounded-xl overflow-hidden border border-white/10 bg-[#0B111E]">
+                        <img
+                          src={activeProduct.coverImage || activeProduct.screenshots[0]}
+                          alt={`${activeProduct.name} product preview`}
+                          loading="lazy"
+                          className="w-full max-h-60 object-cover"
+                        />
+                      </div>
+                    )}
+
                     {/* Animated 4-Step Workflow */}
                     <div className="space-y-3">
                       <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
@@ -507,6 +518,7 @@ function InteractiveProductsStage({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {publishedProducts.map((product, idx) => {
             const steps = getProductWorkflowSteps(product.slug, product.features);
+            const cardPhoto = product.coverImage || product.screenshots?.[0];
             return (
               <ScrollReveal key={product.slug} delay={idx * 0.05}>
                 <InteractiveCard
@@ -514,6 +526,16 @@ function InteractiveProductsStage({
                   className={`rounded-2xl border ${theme.card} h-full group cursor-pointer`}
                   onClick={() => setSelectedSlug(product.slug)}
                 >
+                  {cardPhoto && (
+                    <div className="aspect-[16/10] w-full overflow-hidden border-b border-white/10 bg-[#0B111E]">
+                      <img
+                        src={cardPhoto}
+                        alt={product.name}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                  )}
                   <div className="p-6 space-y-3.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded bg-[#C99A2E]/15 text-[#C99A2E]">
