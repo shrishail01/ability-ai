@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin
 
-Sitemap: https://ability.ai/sitemap.xml
+Sitemap: https://aibility.co.in/sitemap.xml

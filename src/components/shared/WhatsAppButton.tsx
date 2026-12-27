@@ -1,23 +1,42 @@
-import { motion } from "framer-motion";
-import { Phone } from "lucide-react";
-import { useQuery } from "convex/react";
-import { api } from "../../convex/_generated/api";
+import { Link } from "react-router";
+import { MessageCircle } from "lucide-react";
+import { useCmsRuntime } from "./DesignSystemProvider";
 
 export function WhatsAppButton() {
-  const siteSettings = useQuery(api.cms.getAllSiteSettings);
-  const contactPhone = siteSettings?.contact_phone ?? "+1 (555) 123-4567";
-  const cleanPhone = contactPhone.replace(/[^\d+]/g, "");
+  const { footer, siteSettings } = useCmsRuntime();
+  const rawPhone = (siteSettings.contact_phone || "").replace(/[^\d]/g, "");
+  const configuredUrl = (footer.whatsappUrl || siteSettings.whatsapp_url || "").trim();
+
+  const href =
+    configuredUrl && configuredUrl.startsWith("http")
+      ? configuredUrl
+      : rawPhone.length >= 10
+        ? `https://wa.me/${rawPhone}`
+        : "/community#whatsapp";
+
+  if (href.startsWith("http")) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed bottom-5 right-5 z-40 h-12 px-4 rounded-full bg-[#101828] text-white border border-[#C99A2E]/50 shadow-xl hover:bg-[#17243A] transition-all flex items-center gap-2 text-xs font-semibold"
+        aria-label="Join Aibility on WhatsApp"
+      >
+        <MessageCircle className="h-4 w-4 text-[#C99A2E]" />
+        <span className="hidden sm:inline">WhatsApp Community</span>
+      </a>
+    );
+  }
 
   return (
-    <motion.a
-      href={`tel:${cleanPhone}`}
-      className="fixed bottom-8 left-8 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-[#B8860B] text-white hover:bg-[#B8860B]/90 shadow-lg transition-colors cursor-pointer"
-      whileHover={{ scale: 1.1 }}
-      whileTap={{ scale: 0.9 }}
-      aria-label="Call Us"
+    <Link
+      to={href}
+      className="fixed bottom-5 right-5 z-40 h-12 px-4 rounded-full bg-[#101828] text-white border border-[#C99A2E]/50 shadow-xl hover:bg-[#17243A] transition-all flex items-center gap-2 text-xs font-semibold"
+      aria-label="Join Aibility on WhatsApp"
     >
-      <Phone className="h-5 w-5" />
-    </motion.a>
+      <MessageCircle className="h-4 w-4 text-[#C99A2E]" />
+      <span className="hidden sm:inline">WhatsApp Community</span>
+    </Link>
   );
 }
-
