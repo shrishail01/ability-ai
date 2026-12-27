@@ -352,49 +352,52 @@ export const deleteTestimonial = mutation({
 export const ALL_SETTING_KEYS = [
   // Company
   { key: "company_name", label: "Company Name", type: "text", defaultValue: "Aibility", section: "Company" },
-  { key: "company_tagline", label: "Company Tagline", type: "text", defaultValue: "AI-First Software Company", section: "Company" },
-  { key: "company_description", label: "Company Description", type: "textarea", defaultValue: "We design and develop AI-first websites, mobile apps, SaaS platforms, and enterprise software that transform businesses.", section: "Company" },
+  { key: "company_tagline", label: "Company Tagline", type: "text", defaultValue: "Believe. Build. Belong.", section: "Company" },
+  { key: "company_description", label: "Company Description", type: "textarea", defaultValue: "Aibility brings practical AI education, in-house technology products, and innovation-driven programs together to help students, institutions, and businesses turn ideas into real opportunities.", section: "Company" },
   
   // Hero
-  { key: "hero_title", label: "Hero Title", type: "text", defaultValue: "We Build the Future of Software", section: "Hero" },
-  { key: "hero_title_accent", label: "Hero Accent Word", type: "text", defaultValue: "Future", section: "Hero" },
-  { key: "hero_subtitle", label: "Hero Subtitle", type: "textarea", defaultValue: "We design and develop AI-first websites, mobile apps, SaaS platforms, and enterprise software that transform businesses.", section: "Hero" },
-  { key: "hero_cta_primary", label: "Hero CTA Primary", type: "text", defaultValue: "Start Your Project", section: "Hero" },
-  { key: "hero_cta_secondary", label: "Hero CTA Secondary", type: "text", defaultValue: "View Our Work", section: "Hero" },
-  { key: "hero_cta_primary_link", label: "Hero CTA Primary Link", type: "text", defaultValue: "/contact", section: "Hero" },
-  { key: "hero_cta_secondary_link", label: "Hero CTA Secondary Link", type: "text", defaultValue: "/portfolio", section: "Hero" },
+  { key: "hero_title", label: "Hero Title", type: "text", defaultValue: "Learn AI. Build Real Things. Create What's Next.", section: "Hero" },
+  { key: "hero_title_accent", label: "Hero Accent Word", type: "text", defaultValue: "What's Next.", section: "Hero" },
+  { key: "hero_subtitle", label: "Hero Subtitle", type: "textarea", defaultValue: "Aibility brings practical AI education, in-house technology products, and innovation-driven programs together to help students, institutions, and businesses turn ideas into real opportunities.", section: "Hero" },
+  { key: "hero_cta_primary", label: "Hero CTA Primary", type: "text", defaultValue: "Explore Our Programs", section: "Hero" },
+  { key: "hero_cta_secondary", label: "Hero CTA Secondary", type: "text", defaultValue: "Discover Our Products", section: "Hero" },
+  { key: "hero_cta_primary_link", label: "Hero CTA Primary Link", type: "text", defaultValue: "/programs", section: "Hero" },
+  { key: "hero_cta_secondary_link", label: "Hero CTA Secondary Link", type: "text", defaultValue: "/products", section: "Hero" },
   
-  // Trusted Companies (comma-separated)
-  { key: "trusted_companies", label: "Trusted Companies", type: "text", defaultValue: "NexusAI, DataStream, ShopWave, MediView, GreenLife", section: "Social Proof" },
+  // Trusted Companies (comma-separated, empty until verified)
+  { key: "trusted_companies", label: "Trusted Partners", type: "text", defaultValue: "", section: "Social Proof" },
   
-  // Services
-  { key: "services_title", label: "Services Section Title", type: "text", defaultValue: "What We Build", section: "Services" },
-  { key: "services_subtitle", label: "Services Section Subtitle", type: "textarea", defaultValue: "From AI-powered platforms to elegant websites, we deliver end-to-end digital solutions.", section: "Services" },
+  // Services / Capabilities
+  { key: "services_title", label: "Capabilities Section Title", type: "text", defaultValue: "Four Core Pillars", section: "Services" },
+  { key: "services_subtitle", label: "Capabilities Section Subtitle", type: "textarea", defaultValue: "In-house AI products, practical training cohorts, college collaborations, and a builder-first community.", section: "Services" },
   
-  // Portfolio
-  { key: "portfolio_title", label: "Portfolio Section Title", type: "text", defaultValue: "Featured Projects", section: "Portfolio" },
-  { key: "portfolio_subtitle", label: "Portfolio Section Subtitle", type: "textarea", defaultValue: "Showcasing our best work across industries and technologies.", section: "Portfolio" },
+  // Portfolio / Products
+  { key: "portfolio_title", label: "Products Section Title", type: "text", defaultValue: "In-House AI Products", section: "Portfolio" },
+  { key: "portfolio_subtitle", label: "Products Section Subtitle", type: "textarea", defaultValue: "Practical tools built in-house across healthcare, billing, voice workflows, productivity, and education.", section: "Portfolio" },
   
   // About
-  { key: "about_headline", label: "About Page Headline", type: "text", defaultValue: "We're on a Mission to Redefine Software", section: "About" },
-  { key: "about_story", label: "About Company Story", type: "textarea", defaultValue: "Founded in 2019, Aibility has grown from a small team of visionaries into a leading AI-first software company, delivering transformative digital solutions to clients worldwide.", section: "About" },
-  { key: "timeline_events", label: "Timeline (JSON array of {year, event})", type: "textarea", defaultValue: '[{"year":"2020","event":"Company founded"},{"year":"2022","event":"First major client"},{"year":"2024","event":"Expanded globally"},{"year":"2026","event":"Industry leader"}]', section: "About" },
+  { key: "about_headline", label: "About Page Headline", type: "text", defaultValue: "Believe. Build. Belong.", section: "About" },
+  { key: "about_story", label: "About Company Story", type: "textarea", defaultValue: "Aibility is an AI-focused innovation organisation across Vijayapura and Pune dedicated to practical AI education, in-house AI products, cybersecurity & emerging tech programs, and campus innovation initiatives.", section: "About" },
+  { key: "timeline_events", label: "Milestones (JSON array of {year, event})", type: "textarea", defaultValue: "[]", section: "About" },
   // Contact
-  { key: "contact_email", label: "Contact Email", type: "text", defaultValue: "hello@aibility.ai", section: "Contact" },
-  { key: "contact_phone", label: "Contact Phone", type: "text", defaultValue: "+1 (555) 123-4567", section: "Contact" },
-  { key: "office_address", label: "Office Address", type: "textarea", defaultValue: "123 Innovation Drive, San Francisco, CA 94105", section: "Contact" },
-  { key: "social_twitter", label: "Twitter URL", type: "text", defaultValue: "#", section: "Contact" },
-  { key: "social_linkedin", label: "LinkedIn URL", type: "text", defaultValue: "#", section: "Contact" },
-  { key: "social_github", label: "GitHub URL", type: "text", defaultValue: "#", section: "Contact" },
-  { key: "social_instagram", label: "Instagram URL", type: "text", defaultValue: "#", section: "Contact" },
+  { key: "contact_email", label: "Contact Email", type: "text", defaultValue: "support@aibility.co.in", section: "Contact" },
+  { key: "contact_phone", label: "Contact Phone / WhatsApp", type: "text", defaultValue: "", section: "Contact" },
+  { key: "whatsapp_url", label: "WhatsApp Community / Chat URL", type: "text", defaultValue: "", section: "Contact" },
+  { key: "office_address", label: "Office Presence", type: "textarea", defaultValue: "Vijayapura, Karnataka & Pune, Maharashtra, India", section: "Contact" },
+  { key: "udyam_number", label: "Udyam / MSME Registration Number", type: "text", defaultValue: "", section: "Contact" },
+  { key: "social_twitter", label: "X / Twitter URL", type: "text", defaultValue: "", section: "Contact" },
+  { key: "social_linkedin", label: "LinkedIn URL", type: "text", defaultValue: "", section: "Contact" },
+  { key: "social_github", label: "GitHub URL", type: "text", defaultValue: "", section: "Contact" },
+  { key: "social_instagram", label: "Instagram Handle / URL", type: "text", defaultValue: "https://instagram.com/aibility.ai", section: "Contact" },
+  { key: "social_youtube", label: "YouTube URL", type: "text", defaultValue: "", section: "Contact" },
   
   // SEO
-  { key: "seo_meta_title", label: "Meta Title", type: "text", defaultValue: "Aibility — Premium AI Software Company", section: "SEO" },
-  { key: "seo_meta_description", label: "Meta Description", type: "textarea", defaultValue: "Aibility is an AI-first software company building websites, mobile apps, AI solutions, and SaaS platforms that transform businesses.", section: "SEO" },
-  { key: "seo_meta_keywords", label: "Meta Keywords", type: "text", defaultValue: "AI, software development, web development, mobile apps, SaaS", section: "SEO" },
+  { key: "seo_meta_title", label: "Meta Title", type: "text", defaultValue: "Aibility — Believe. Build. Belong. | Practical AI Education & Products", section: "SEO" },
+  { key: "seo_meta_description", label: "Meta Description", type: "textarea", defaultValue: "Aibility is an AI-focused innovation organisation building practical AI education, in-house AI products, college initiatives, and builder communities.", section: "SEO" },
+  { key: "seo_meta_keywords", label: "Meta Keywords", type: "text", defaultValue: "Aibility, Practical AI Education, Hackathon Cohort, Ascend, GuruShakti, ClinicDoot, TapBill, AI Products, Youth Connect, Vijayapura, Pune", section: "SEO" },
   
   // Footer
-  { key: "footer_tagline", label: "Footer Tagline", type: "textarea", defaultValue: "Building the future of software with AI-powered solutions.", section: "Footer" },
+  { key: "footer_tagline", label: "Footer Tagline", type: "textarea", defaultValue: "Believe. Build. Belong. — Practical AI education, in-house AI products, and innovation programs.", section: "Footer" },
   { key: "footer_copyright", label: "Footer Copyright", type: "text", defaultValue: "© 2026 Aibility. All rights reserved.", section: "Footer" },
 ];
 
@@ -429,10 +432,17 @@ export const setSiteSetting = mutation({
     await requireAdmin(ctx);
     const trimmedValue = args.value.trim();
     const existing = await ctx.db.query("cms_site_settings").withIndex("by_key", (q) => q.eq("key", args.key)).first();
+    const meta = ALL_SETTING_KEYS.find((s) => s.key === args.key);
     if (existing) {
       await ctx.db.patch(existing._id, { value: trimmedValue });
     } else {
-      await ctx.db.insert("cms_site_settings", { key: args.key, value: trimmedValue });
+      await ctx.db.insert("cms_site_settings", {
+        key: args.key,
+        value: trimmedValue,
+        type: meta?.type ?? "text",
+        label: meta?.label ?? args.key,
+        section: meta?.section ?? "General",
+      });
     }
   },
 });
@@ -476,7 +486,7 @@ export const promoteToAdmin = mutation({
       throw new Error("An admin already exists. Contact your existing admin to promote new users.");
     }
     
-    await ctx.db.patch(userId, { role: "admin" as const });
+    await ctx.db.patch(userId, { role: "admin" as const, adminRole: "super_admin" as const, isActive: true });
     return { success: true };
   },
 });
@@ -512,7 +522,12 @@ export const verifyAndPromoteToAdmin = mutation({
       throw new Error("Invalid admin credentials");
     }
     
-    await ctx.db.patch(userId, { role: "admin" as const });
+    await ctx.db.patch(userId, {
+      role: "admin" as const,
+      adminRole: "super_admin" as const,
+      isActive: true,
+      lastLoginAt: Date.now(),
+    });
     return { success: true };
   },
 });
@@ -575,12 +590,28 @@ export const saveContactMessage = mutation({
     company: v.optional(v.string()),
     service: v.optional(v.string()),
     message: v.string(),
+    formKey: v.optional(v.string()),
+    phone: v.optional(v.string()),
+    inquiryType: v.optional(v.string()),
+    organization: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     return await ctx.db.insert("cms_contacts", {
       ...args,
+      status: "new",
       createdAt: new Date().toISOString(),
     });
+  },
+});
+
+export const updateContactMessageStatus = mutation({
+  args: {
+    id: v.id("cms_contacts"),
+    status: v.union(v.literal("new"), v.literal("reviewed"), v.literal("archived")),
+  },
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
+    await ctx.db.patch(args.id, { status: args.status });
   },
 });
 
@@ -667,7 +698,8 @@ export const sendContactEmail = action({
 export const listAnnouncements = query({
   args: {},
   handler: async (ctx) => {
-    return await ctx.db.query("cms_announcements").withIndex("by_order").collect();
+    const items = await ctx.db.query("cms_announcements").collect();
+    return items.sort((a, b) => a.order - b.order);
   },
 });
 
@@ -675,9 +707,12 @@ export const addAnnouncement = mutation({
   args: {
     badge: v.string(),
     title: v.string(),
-    description: v.string(),
-    link: v.string(),
+    subtitle: v.optional(v.string()),
+    description: v.optional(v.string()),
+    link: v.optional(v.string()),
+    ctaLink: v.optional(v.string()),
     ctaText: v.string(),
+    theme: v.optional(v.string()),
     active: v.boolean(),
   },
   handler: async (ctx, args) => {
@@ -685,7 +720,13 @@ export const addAnnouncement = mutation({
     const existing = await ctx.db.query("cms_announcements").collect();
     const order = existing.length;
     return await ctx.db.insert("cms_announcements", {
-      ...args,
+      badge: args.badge,
+      title: args.title,
+      subtitle: args.subtitle ?? args.description ?? "",
+      ctaLink: args.ctaLink ?? args.link ?? "/",
+      ctaText: args.ctaText,
+      theme: args.theme,
+      active: args.active,
       order,
     });
   },
@@ -696,19 +737,24 @@ export const updateAnnouncement = mutation({
     id: v.id("cms_announcements"),
     badge: v.optional(v.string()),
     title: v.optional(v.string()),
+    subtitle: v.optional(v.string()),
     description: v.optional(v.string()),
     link: v.optional(v.string()),
+    ctaLink: v.optional(v.string()),
     ctaText: v.optional(v.string()),
+    theme: v.optional(v.string()),
     active: v.optional(v.boolean()),
     order: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
-    const { id, ...updates } = args;
-    const patch: any = {};
-    for (const [key, value] of Object.entries(updates)) {
+    const { id, description, link, ...rest } = args;
+    const patch: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(rest)) {
       if (value !== undefined) patch[key] = value;
     }
+    if (description !== undefined && patch.subtitle === undefined) patch.subtitle = description;
+    if (link !== undefined && patch.ctaLink === undefined) patch.ctaLink = link;
     await ctx.db.patch(id, patch);
   },
 });

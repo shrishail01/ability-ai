@@ -11,7 +11,11 @@
 import type * as auth from "../auth.js";
 import type * as auth_emailOtp from "../auth/emailOtp.js";
 import type * as cms from "../cms.js";
+import type * as cmsBuilder from "../cmsBuilder.js";
+import type * as cmsDomain from "../cmsDomain.js";
+import type * as cmsMedia from "../cmsMedia.js";
 import type * as http from "../http.js";
+import type * as rbac from "../rbac.js";
 import type * as users from "../users.js";
 
 import type {
@@ -24,7 +28,11 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   "auth/emailOtp": typeof auth_emailOtp;
   cms: typeof cms;
+  cmsBuilder: typeof cmsBuilder;
+  cmsDomain: typeof cmsDomain;
+  cmsMedia: typeof cmsMedia;
   http: typeof http;
+  rbac: typeof rbac;
   users: typeof users;
 }>;
 
