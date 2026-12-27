@@ -100,7 +100,10 @@ function LiveCmsStateLoader({ children }: { children: React.ReactNode }) {
           legalLinksJson: footerRow.legalLinksJson,
           socialLinksJson: footerRow.socialLinksJson,
           whatsappLabel: footerRow.whatsappLabel,
-          whatsappUrl: footerRow.whatsappUrl || siteSettings.whatsapp_url || "/community#whatsapp",
+          whatsappUrl:
+            (footerRow.whatsappUrl && footerRow.whatsappUrl.startsWith("http")
+              ? footerRow.whatsappUrl
+              : siteSettings.whatsapp_url) || "https://chat.whatsapp.com/CKRdTixOMqpJTJQRgRsq9m",
           copyrightText: footerRow.copyrightText,
           showLegalModals: footerRow.showLegalModals,
         }

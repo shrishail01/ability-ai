@@ -212,7 +212,7 @@ export const DEFAULT_NAVIGATION_ITEMS: NavItemConfig[] = [
   { label: "About", href: "/about", location: "header", kind: "link", openInNewTab: false, visible: true, order: 6 },
   { label: "Contact", href: "/contact", location: "header", kind: "link", openInNewTab: false, visible: true, order: 7 },
   { label: "Blog", href: "/blog", location: "header", kind: "link", openInNewTab: false, visible: true, hideWhenEmptyBlog: true, order: 8 },
-  { label: "Join on WhatsApp", href: "/community#whatsapp", location: "cta", kind: "cta", openInNewTab: false, visible: true, order: 9 },
+  { label: "Join on WhatsApp", href: "https://chat.whatsapp.com/CKRdTixOMqpJTJQRgRsq9m", location: "cta", kind: "cta", openInNewTab: true, visible: true, order: 9 },
 ];
 
 export const DEFAULT_FOOTER_CONFIG = {
@@ -251,7 +251,7 @@ export const DEFAULT_FOOTER_CONFIG = {
     { label: "Email Support", href: "mailto:support@aibility.co.in" },
   ]),
   whatsappLabel: "Join on WhatsApp",
-  whatsappUrl: "/community#whatsapp",
+  whatsappUrl: "https://chat.whatsapp.com/CKRdTixOMqpJTJQRgRsq9m",
   copyrightText: "© 2026 Aibility. All rights reserved.",
   showLegalModals: true,
 };
@@ -651,8 +651,8 @@ export const DEFAULT_COMMUNITY_ITEMS: CommunityItemRecord[] = [
     description:
       "Join active learners, campus coordinators, and builders sharing project updates, hackathon announcements, and practical AI learning discussions.",
     location: "Online Community",
-    ctaLabel: "Request WhatsApp Invite",
-    externalUrl: "/contact?type=Student&topic=WhatsApp+Community",
+    ctaLabel: "Join WhatsApp Community",
+    externalUrl: "https://chat.whatsapp.com/CKRdTixOMqpJTJQRgRsq9m",
     featured: true,
     status: "published",
     order: 1,

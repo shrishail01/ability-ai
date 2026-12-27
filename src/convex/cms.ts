@@ -382,7 +382,7 @@ export const ALL_SETTING_KEYS = [
   // Contact
   { key: "contact_email", label: "Contact Email", type: "text", defaultValue: "support@aibility.co.in", section: "Contact" },
   { key: "contact_phone", label: "Contact Phone / WhatsApp", type: "text", defaultValue: "", section: "Contact" },
-  { key: "whatsapp_url", label: "WhatsApp Community / Chat URL", type: "text", defaultValue: "", section: "Contact" },
+  { key: "whatsapp_url", label: "WhatsApp Community / Chat URL", type: "text", defaultValue: "https://chat.whatsapp.com/CKRdTixOMqpJTJQRgRsq9m", section: "Contact" },
   { key: "office_address", label: "Office Presence", type: "textarea", defaultValue: "Vijayapura, Karnataka & Pune, Maharashtra, India", section: "Contact" },
   { key: "udyam_number", label: "Udyam / MSME Registration Number", type: "text", defaultValue: "", section: "Contact" },
   { key: "social_twitter", label: "X / Twitter URL", type: "text", defaultValue: "", section: "Contact" },

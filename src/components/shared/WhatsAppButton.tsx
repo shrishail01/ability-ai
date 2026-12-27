@@ -12,7 +12,7 @@ export function WhatsAppButton() {
       ? configuredUrl
       : rawPhone.length >= 10
         ? `https://wa.me/${rawPhone}`
-        : "/community#whatsapp";
+        : "https://chat.whatsapp.com/CKRdTixOMqpJTJQRgRsq9m";
 
   if (href.startsWith("http")) {
     return (

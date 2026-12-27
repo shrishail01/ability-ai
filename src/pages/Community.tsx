@@ -6,7 +6,6 @@ import {
   DEFAULT_COMMUNITY_ITEMS,
 } from "../lib/defaultCmsData";
 import {
-  ArrowRight,
   ArrowUpRight,
   Calendar,
   Instagram,
@@ -42,7 +41,7 @@ function CommunityContent({
   const { footer, siteSettings } = useCmsRuntime();
   const whatsappHref = footer.whatsappUrl.startsWith("http")
     ? footer.whatsappUrl
-    : "/contact?type=Student&topic=WhatsApp+Community";
+    : "https://chat.whatsapp.com/CKRdTixOMqpJTJQRgRsq9m";
   const instagramUrl =
     siteSettings.social_instagram || "https://instagram.com/aibility.ai";
 
@@ -80,25 +79,15 @@ function CommunityContent({
             <p className="text-sm text-slate-300 leading-relaxed">
               Get direct notifications on upcoming cohorts, hackathon sprints, campus sessions, and open builder calls across Vijayapura & Pune.
             </p>
-            {whatsappHref.startsWith("http") ? (
-              <a
-                href={whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#C99A2E] text-[#101828] text-sm font-semibold hover:bg-[#D8AA3F]"
-              >
-                <span>Join WhatsApp Community</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
-            ) : (
-              <Link
-                to={whatsappHref}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#C99A2E] text-[#101828] text-sm font-semibold hover:bg-[#D8AA3F]"
-              >
-                <span>Request WhatsApp Community Link</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            )}
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#C99A2E] text-[#101828] text-sm font-semibold hover:bg-[#D8AA3F]"
+            >
+              <span>Join WhatsApp Community</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
           </div>
 
           <div className="p-7 sm:p-8 rounded-2xl bg-white border border-[#E4E8F0] space-y-4">
