@@ -13,9 +13,7 @@ import {
   Calendar,
   CheckCircle2,
   ChevronRight,
-  Cpu,
   GraduationCap,
-  Layers,
   MapPin,
   MessageCircle,
   Quote,
@@ -37,6 +35,7 @@ import { HeroArchitectureVisual } from "./HeroArchitectureVisual";
 import { InteractiveCard } from "../shared/InteractiveCard";
 import { ScrollReveal } from "../shared/ScrollMotion";
 import { useCmsRuntime } from "../shared/DesignSystemProvider";
+import { getProductWorkflowSteps } from "../../lib/productWorkflows";
 
 export interface HighlightSummary {
   slug: string;
@@ -257,23 +256,10 @@ function HeroSection({
             )}
 
             {buttons.length > 0 && (
-              <div className="flex flex-wrap items-center gap-3.5 pt-1">
+              <div className="flex flex-wrap items-center gap-3.5 pt-2">
                 {buttons.map((b, i) => renderActionButton(b, true, i))}
               </div>
             )}
-
-            <div className="pt-2 flex flex-wrap gap-2">
-              {["In-House AI Products", "Practical Cohorts", "Youth Connect · Vijayapura & Pune"].map(
-                (chip) => (
-                  <span
-                    key={chip}
-                    className="px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-xs text-slate-300 hover:border-[#C99A2E]/60 hover:text-white transition-colors"
-                  >
-                    {chip}
-                  </span>
-                ),
-              )}
-            </div>
           </motion.div>
 
           <div className="lg:col-span-6">
@@ -307,6 +293,9 @@ function InteractiveProductsStage({
   const [selectedSlug, setSelectedSlug] = useState(publishedProducts[0]?.slug || "ascend");
   const activeProduct =
     publishedProducts.find((p) => p.slug === selectedSlug) || publishedProducts[0];
+  const workflowSteps = activeProduct
+    ? getProductWorkflowSteps(activeProduct.slug, activeProduct.features)
+    : [];
 
   return (
     <section className={`${theme.wrapper} ${spacing} border-b ${theme.border} relative overflow-hidden`}>
@@ -334,170 +323,246 @@ function InteractiveProductsStage({
           </div>
         </ScrollReveal>
 
-        {/* Interactive Product Explorer Bar + Live Architectural Stage */}
+        {/* Clean Interactive Master-Detail Stage (Zero button wall at top; hover or click items for 60-70% product depth) */}
         {activeProduct && (
           <ScrollReveal delay={0.08}>
-            <div className="rounded-2xl bg-[#151F32] border border-white/15 p-5 sm:p-8 shadow-2xl space-y-6">
-              <div className="flex flex-wrap gap-2 border-b border-white/10 pb-5">
-                {publishedProducts.map((prod) => {
+            <div className="rounded-2xl bg-[#141E30] border border-white/15 overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-12">
+              {/* Left Index */}
+              <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0F1726] divide-y divide-white/10">
+                {publishedProducts.map((prod, idx) => {
                   const selected = prod.slug === activeProduct.slug;
                   return (
-                    <button
+                    <div
                       key={prod.slug}
-                      type="button"
+                      role="button"
+                      tabIndex={0}
+                      onMouseEnter={() => setSelectedSlug(prod.slug)}
                       onClick={() => setSelectedSlug(prod.slug)}
-                      className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-2 ${
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedSlug(prod.slug);
+                        }
+                      }}
+                      className={`p-5 cursor-pointer transition-all duration-200 relative group flex items-center justify-between gap-3 ${
                         selected
-                          ? "bg-[#C99A2E] text-[#101828] shadow-md scale-[1.02]"
-                          : "bg-white/[0.06] text-slate-300 border border-white/10 hover:bg-white/10 hover:text-white"
+                          ? "bg-white/[0.08] text-white"
+                          : "text-slate-300 hover:bg-white/[0.04] hover:text-white"
                       }`}
                     >
-                      <Cpu className="h-3.5 w-3.5" />
-                      <span>{prod.name}</span>
-                    </button>
+                      {selected && (
+                        <motion.span
+                          layoutId="active-product-bar"
+                          className="absolute left-0 top-0 bottom-0 w-1 bg-[#C99A2E]"
+                        />
+                      )}
+                      <div className="min-w-0 pl-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-[11px] font-mono text-[#C99A2E]">
+                            0{idx + 1}
+                          </span>
+                          <span className="text-base font-bold truncate">
+                            {prod.name}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-400 mt-1 line-clamp-1">
+                          {prod.category}
+                        </p>
+                      </div>
+                      <ChevronRight
+                        className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                          selected
+                            ? "text-[#C99A2E] translate-x-0.5"
+                            : "text-slate-500 group-hover:translate-x-0.5"
+                        }`}
+                      />
+                    </div>
                   );
                 })}
               </div>
 
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeProduct.slug}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.28 }}
-                  className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
-                >
-                  <div className="lg:col-span-7 space-y-4">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.15em] px-2.5 py-1 rounded bg-[#3B6BFF]/20 text-[#93C5FD] border border-[#3B6BFF]/30">
-                        {activeProduct.category}
-                      </span>
-                      {activeProduct.tags.map((t) => (
-                        <span
-                          key={t}
-                          className="text-[11px] text-slate-300 px-2.5 py-1 rounded bg-white/5 border border-white/10"
-                        >
-                          {t}
+              {/* Right Deep-Dive Interactive Canvas */}
+              <div className="lg:col-span-8 p-6 sm:p-8 lg:p-10">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeProduct.slug}
+                    initial={{ opacity: 0, x: 14 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -10 }}
+                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    className="space-y-7"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-5">
+                      <div className="space-y-2 max-w-xl">
+                        <span className="inline-block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C99A2E]">
+                          {activeProduct.category}
                         </span>
-                      ))}
-                    </div>
+                        <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
+                          {activeProduct.name}
+                        </h3>
+                        <p className="text-sm font-medium text-slate-200">
+                          {activeProduct.shortValueProp}
+                        </p>
+                      </div>
 
-                    <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-                      {activeProduct.name}
-                    </h3>
-
-                    <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                      {activeProduct.fullDescription}
-                    </p>
-
-                    <div className="pt-2 flex flex-wrap gap-3">
-                      <Link
-                        to={`/products/${activeProduct.slug}`}
-                        className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#C99A2E] text-[#101828] text-sm font-semibold hover:bg-[#D8AA3F] transition-all"
-                      >
-                        <span>Explore {activeProduct.name}</span>
-                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                      </Link>
                       {activeProduct.demoVerified && activeProduct.demoUrl ? (
                         <a
                           href={activeProduct.demoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/25 text-white text-sm font-semibold hover:bg-white/10"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C99A2E] hover:underline shrink-0"
                         >
-                          <span>Verified Demo</span>
-                          <ArrowUpRight className="h-4 w-4" />
+                          Live Demo <ArrowUpRight className="h-3.5 w-3.5" />
                         </a>
                       ) : (
                         <Link
-                          to={`/contact?topic=${encodeURIComponent(activeProduct.name)}`}
-                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/20 text-slate-200 text-sm font-medium hover:bg-white/10 hover:text-white transition-colors"
+                          to={`/products/${activeProduct.slug}`}
+                          className="group inline-flex items-center gap-1.5 text-xs font-semibold text-[#C99A2E] hover:text-white transition-colors shrink-0"
                         >
-                          <span>{activeProduct.ctaLabel || "Request Walkthrough"}</span>
+                          <span>Full Architecture</span>
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                         </Link>
                       )}
                     </div>
-                  </div>
 
-                  <div className="lg:col-span-5 rounded-xl bg-[#0B111E] border border-white/10 p-6 space-y-4">
-                    {activeProduct.coverImage ? (
-                      <img
-                        src={activeProduct.coverImage}
-                        alt={activeProduct.name}
-                        loading="lazy"
-                        className="w-full aspect-video object-cover rounded-lg border border-white/10"
-                      />
-                    ) : (
-                      <>
-                        <div className="flex items-center justify-between text-xs text-slate-400 border-b border-white/10 pb-2.5">
-                          <span className="font-mono uppercase tracking-wider text-[#C99A2E]">
-                            Capabilities Snapshot
-                          </span>
-                          <Layers className="h-4 w-4 text-[#3B6BFF]" />
+                    <p className="text-sm text-slate-300 leading-relaxed">
+                      {activeProduct.fullDescription}
+                    </p>
+
+                    {/* Animated 4-Step Workflow */}
+                    <div className="space-y-3">
+                      <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+                        How It Works
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        {workflowSteps.map((step, sIdx) => (
+                          <motion.div
+                            key={step.code}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.25, delay: sIdx * 0.06 }}
+                            className="p-3.5 rounded-xl bg-[#0B111E] border border-white/10 hover:border-[#C99A2E]/60 transition-colors"
+                          >
+                            <span className="text-[10px] font-mono font-bold text-[#C99A2E]">
+                              STEP {step.code}
+                            </span>
+                            <div className="text-xs font-bold text-white mt-1">
+                              {step.label}
+                            </div>
+                            <p className="text-[11px] text-slate-400 mt-1 leading-snug">
+                              {step.detail}
+                            </p>
+                          </motion.div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Capabilities & Benefits */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
+                      <div className="space-y-2">
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                          Core Capabilities
                         </div>
-                        <ul className="space-y-2.5">
-                          {activeProduct.features.map((feat) => (
-                            <li
-                              key={feat}
-                              className="flex items-start gap-2.5 text-sm text-slate-200"
-                            >
-                              <CheckCircle2 className="h-4 w-4 text-[#C99A2E] shrink-0 mt-0.5" />
-                              <span>{feat}</span>
+                        <ul className="space-y-1.5">
+                          {activeProduct.features.map((f) => (
+                            <li key={f} className="flex items-start gap-2 text-xs text-slate-200">
+                              <CheckCircle2 className="h-3.5 w-3.5 text-[#C99A2E] shrink-0 mt-0.5" />
+                              <span>{f}</span>
                             </li>
                           ))}
                         </ul>
-                      </>
-                    )}
-                  </div>
-                </motion.div>
-              </AnimatePresence>
+                      </div>
+                      <div className="space-y-2">
+                        <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                          Practical Value & Stack
+                        </div>
+                        <ul className="space-y-1.5">
+                          {activeProduct.benefits.map((b) => (
+                            <li key={b} className="flex items-start gap-2 text-xs text-slate-300">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#3B6BFF] mt-1.5 shrink-0" />
+                              <span>{b}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="flex flex-wrap gap-1.5 pt-2">
+                          {activeProduct.techHighlights.map((t) => (
+                            <span
+                              key={t}
+                              className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] text-slate-300"
+                            >
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             </div>
           </ScrollReveal>
         )}
 
-        {/* 6 Interactive Tilt Product Cards */}
+        {/* Interactive Hover-Reveal Cards (Zero Walkthrough Button Noise) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {publishedProducts.map((product, idx) => (
-            <ScrollReveal key={product.slug} delay={idx * 0.05}>
-              <InteractiveCard
-                spotlightColor="rgba(59, 107, 255, 0.22)"
-                className={`rounded-2xl border ${theme.card} h-full group`}
-              >
-                <div className="p-6 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded bg-[#C99A2E]/15 text-[#C99A2E]">
-                      {product.category}
-                    </span>
-                    <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-[#C99A2E] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-                  </div>
-                  <h3 className="text-xl font-bold text-white group-hover:text-[#FDE68A] transition-colors">
-                    {product.name}
-                  </h3>
-                  <p className={`text-sm leading-relaxed ${theme.cardMuted}`}>
-                    {product.shortValueProp}
-                  </p>
-                </div>
+          {publishedProducts.map((product, idx) => {
+            const steps = getProductWorkflowSteps(product.slug, product.features);
+            return (
+              <ScrollReveal key={product.slug} delay={idx * 0.05}>
+                <InteractiveCard
+                  spotlightColor="rgba(59, 107, 255, 0.22)"
+                  className={`rounded-2xl border ${theme.card} h-full group cursor-pointer`}
+                  onClick={() => setSelectedSlug(product.slug)}
+                >
+                  <div className="p-6 space-y-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded bg-[#C99A2E]/15 text-[#C99A2E]">
+                        {product.category}
+                      </span>
+                      <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-[#C99A2E] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                    </div>
+                    <h3 className="text-xl font-bold text-white group-hover:text-[#FDE68A] transition-colors">
+                      {product.name}
+                    </h3>
+                    <p className={`text-sm leading-relaxed ${theme.cardMuted}`}>
+                      {product.shortValueProp}
+                    </p>
 
-                <div className="px-6 py-4 border-t border-white/10 flex items-center justify-between gap-3">
-                  <Link
-                    to={`/products/${product.slug}`}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-white group-hover:text-[#C99A2E] transition-colors"
-                  >
-                    <span>Explore {product.name}</span>
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSlug(product.slug)}
-                    className="text-xs font-medium text-slate-400 hover:text-white transition-colors"
-                  >
-                    Preview Above ↑
-                  </button>
-                </div>
-              </InteractiveCard>
-            </ScrollReveal>
-          ))}
+                    {/* Progressive understanding preview directly inside card */}
+                    <div className="pt-2 space-y-2 border-t border-white/10">
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                        Workflow Overview
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {steps.slice(0, 4).map((st) => (
+                          <div
+                            key={st.code}
+                            className="px-2.5 py-1.5 rounded bg-white/[0.04] border border-white/10 text-[11px] text-slate-200 group-hover:border-[#C99A2E]/40 transition-colors"
+                          >
+                            <span className="text-[#C99A2E] font-mono mr-1">{st.code}</span>
+                            {st.label}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="px-6 py-4 border-t border-white/10 flex items-center justify-between gap-3">
+                    <Link
+                      to={`/products/${product.slug}`}
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-white group-hover:text-[#C99A2E] transition-colors"
+                    >
+                      <span>Explore {product.name}</span>
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                    <span className="text-[11px] text-slate-400 group-hover:text-slate-200 transition-colors">
+                      {product.features.length} key capabilities
+                    </span>
+                  </div>
+                </InteractiveCard>
+              </ScrollReveal>
+            );
+          })}
         </div>
       </div>
     </section>

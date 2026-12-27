@@ -2,12 +2,14 @@ import { Link, useParams } from "react-router";
 import { useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { DEFAULT_PRODUCTS, ProductRecord } from "../lib/defaultCmsData";
-import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { SeoHead } from "../components/shared/SeoHead";
 import { ImageSlider } from "../components/shared/ImageSlider";
 import { VideoPlayer } from "../components/shared/VideoPlayer";
 import { Model3DViewer } from "../components/shared/Model3DViewer";
 import { CmsErrorBoundary } from "../components/shared/CmsErrorBoundary";
+import { getProductWorkflowSteps } from "../lib/productWorkflows";
+import { ScrollProgressBar, ScrollReveal } from "../components/shared/ScrollMotion";
 
 function OptionalMediaSection({
   videoAssetId,
@@ -66,9 +68,11 @@ function ProductDetailView({ product }: { product: ProductRecord }) {
     ...(product.coverImage ? [product.coverImage] : []),
     ...product.screenshots,
   ].filter(Boolean);
+  const workflowSteps = getProductWorkflowSteps(product.slug, product.features);
 
   return (
     <main className="min-h-screen bg-white text-[#101828]">
+      <ScrollProgressBar />
       <SeoHead
         route={`/products/${product.slug}`}
         title={product.seoTitle || `${product.name} | Aibility Products`}
@@ -96,8 +100,8 @@ function ProductDetailView({ product }: { product: ProductRecord }) {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-3 pt-2">
-            {product.demoVerified && product.demoUrl ? (
+          {product.demoVerified && product.demoUrl && (
+            <div className="flex flex-wrap gap-3 pt-2">
               <a
                 href={product.demoUrl}
                 target="_blank"
@@ -107,22 +111,8 @@ function ProductDetailView({ product }: { product: ProductRecord }) {
                 <span>Open Verified Demo</span>
                 <ArrowUpRight className="h-4 w-4" />
               </a>
-            ) : (
-              <Link
-                to={`/contact?topic=${encodeURIComponent(product.name)}`}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#C99A2E] text-[#101828] text-sm font-semibold hover:bg-[#D8AA3F]"
-              >
-                <span>{product.ctaLabel || `Enquire About ${product.name}`}</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            )}
-            <Link
-              to="/contact"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-white/25 text-white text-sm font-semibold hover:bg-white/10"
-            >
-              <span>Talk to Aibility Team</span>
-            </Link>
-          </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -146,11 +136,26 @@ function ProductDetailView({ product }: { product: ProductRecord }) {
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-            <div className="lg:col-span-7 space-y-6">
-              <h2 className="text-2xl font-bold text-[#101828]">Overview</h2>
+            <ScrollReveal className="lg:col-span-7 space-y-6">
+              <h2 className="text-2xl font-bold text-[#101828]">Overview & Workflow</h2>
               <p className="text-base text-[#344054] leading-relaxed whitespace-pre-line">
                 {product.fullDescription}
               </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+                {workflowSteps.map((st) => (
+                  <div
+                    key={st.code}
+                    className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E4E8F0] hover:border-[#C99A2E]/60 transition-colors"
+                  >
+                    <span className="text-xs font-mono font-bold text-[#C99A2E]">
+                      STEP {st.code}
+                    </span>
+                    <div className="text-sm font-bold text-[#101828] mt-1">{st.label}</div>
+                    <p className="text-xs text-[#475467] mt-1 leading-relaxed">{st.detail}</p>
+                  </div>
+                ))}
+              </div>
 
               {product.benefits.length > 0 && (
                 <div className="pt-4 space-y-3">
@@ -165,9 +170,9 @@ function ProductDetailView({ product }: { product: ProductRecord }) {
                   </ul>
                 </div>
               )}
-            </div>
+            </ScrollReveal>
 
-            <div className="lg:col-span-5 space-y-6">
+            <ScrollReveal delay={0.1} className="lg:col-span-5 space-y-6">
               <div className="p-6 rounded-2xl bg-[#F5F7FA] border border-[#E4E8F0] space-y-4">
                 <h3 className="text-base font-bold text-[#101828]">Capabilities & Features</h3>
                 <ul className="space-y-2.5 text-sm text-[#344054]">
@@ -197,7 +202,7 @@ function ProductDetailView({ product }: { product: ProductRecord }) {
                   </div>
                 )}
               </div>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
