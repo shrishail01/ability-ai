@@ -1,18 +1,15 @@
 import { useRef, useState } from "react";
 import {
+  AnimatePresence,
   motion,
   useScroll,
   useTransform,
   useSpring,
-  useReducedMotion,
-  AnimatePresence,
 } from "framer-motion";
 import {
   Trophy,
-  Rocket,
   Users,
   Target,
-  Zap,
   Brain,
   Code2,
   Presentation,
@@ -21,20 +18,13 @@ import {
   Sparkles,
   Shield,
   Lightbulb,
-  Clock,
   ChevronRight,
-  ChevronDown,
-  Layers,
   Flame,
-  Award,
-  BookOpen,
-  GraduationCap,
   X,
   Send,
   Loader2,
   Search,
   Compass,
-  FileCheck,
 } from "lucide-react";
 import { Link } from "react-router";
 import { useMutation, useAction } from "convex/react";
@@ -65,7 +55,7 @@ export interface RoadmapStageData {
   num: number;
   title: string;
   subtitle: string;
-  icon: any;
+  icon: React.ComponentType<{ className?: string }>;
   learnings: string[];
   takeaway: string;
   accentColor: string;
@@ -255,7 +245,7 @@ const cohortPrograms = [
 // ============================================================================
 // STAGE ITEM WITH SCROLL-DRIVEN CONTINUOUS FADE-IN & FADE-OFF
 // ============================================================================
-function StageItemWithFade({ stage, idx }: { stage: RoadmapStageData; idx: number }) {
+function StageItemWithFade({ stage }: { stage: RoadmapStageData; idx: number }) {
   const itemRef = useRef<HTMLDivElement>(null);
 
   // Calculate scroll position relative to this individual stage element
@@ -276,8 +266,8 @@ function StageItemWithFade({ stage, idx }: { stage: RoadmapStageData; idx: numbe
       style={{ opacity, y: translateY, scale }}
       className="relative flex flex-col md:flex-row md:items-start justify-between gap-8 pb-4"
     >
-      {/* Node Circle along vertical path */}
-      <div className="absolute -left-[27px] sm:-left-[35px] md:-left-[39px] top-0 h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-card border-2 border-amber-500 text-amber-500 shadow-md flex items-center justify-center font-mono font-extrabold text-sm sm:text-base z-20">
+      {/* Node Circle along vertical path (clean offset, zero overlap with DISCOVER text) */}
+      <div className="absolute -left-14 sm:-left-16 md:-left-20 top-0 h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-card border-2 border-amber-500 text-amber-500 shadow-md flex items-center justify-center font-mono font-extrabold text-xs sm:text-sm z-20">
         {stage.id}
       </div>
 
@@ -364,7 +354,7 @@ function InFlowJourneyRoadmap({ onOpenModal }: { onOpenModal: () => void }) {
     <section
       id="hackathon-journey-roadmap"
       ref={containerRef}
-      className="py-20 relative bg-background border-b border-border/60"
+      className="py-20 scroll-mt-24 relative bg-background border-b border-border/60"
     >
       <div className="mx-auto max-w-6xl px-6 sm:px-8 lg:px-10 space-y-16">
         {/* SECTION HEADER */}
@@ -380,15 +370,15 @@ function InFlowJourneyRoadmap({ onOpenModal }: { onOpenModal: () => void }) {
           </p>
         </div>
 
-        {/* NATURAL VERTICAL JOURNEY TIMELINE (NO STICKY GAP!) */}
-        <div className="relative pl-6 sm:pl-10 md:pl-12 space-y-16 text-left">
+        {/* NATURAL VERTICAL JOURNEY TIMELINE */}
+        <div className="relative pl-14 sm:pl-16 md:pl-20 space-y-16 text-left">
           {/* Continuous Background Line */}
-          <div className="absolute left-[15px] sm:left-[23px] md:left-[27px] top-6 bottom-6 w-1 bg-border/60 rounded-full pointer-events-none" />
+          <div className="absolute left-[18px] sm:left-[20px] md:left-[20px] top-6 bottom-6 w-1 bg-border/60 rounded-full pointer-events-none" />
 
           {/* Scroll-Driven Animated Line Fill */}
           <motion.div
             style={{ scaleY: smoothProgress, transformOrigin: "top" }}
-            className="absolute left-[15px] sm:left-[23px] md:left-[27px] top-6 bottom-6 w-1 bg-gradient-to-b from-amber-500 via-blue-500 to-emerald-500 rounded-full shadow-[0_0_12px_rgba(245,158,11,0.5)] pointer-events-none"
+            className="absolute left-[18px] sm:left-[20px] md:left-[20px] top-6 bottom-6 w-1 bg-gradient-to-b from-amber-500 via-blue-500 to-emerald-500 rounded-full shadow-[0_0_12px_rgba(245,158,11,0.5)] pointer-events-none"
           />
 
           {/* All 6 Stages Flowing Sequentially with Scroll-Driven Fade-In & Fade-Off */}
@@ -497,11 +487,11 @@ ${formData.message || "No additional message provided."}`;
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-hidden">
+    <div className="min-h-screen bg-background text-foreground overflow-x-clip">
       {/* ========================================================================= */}
       {/* 01. HERO — START THE JOURNEY */}
       {/* ========================================================================= */}
-      <section className="relative pt-32 pb-24 lg:pt-36 lg:pb-32 overflow-hidden border-b border-border/60">
+      <section className="relative pt-32 pb-24 lg:pt-36 lg:pb-32 overflow-hidden border-b border-border/60 bg-[#101828] text-white">
         {/* Ambient Lights */}
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-primary/10 rounded-full blur-[140px]" />

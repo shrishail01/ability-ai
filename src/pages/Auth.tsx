@@ -93,40 +93,42 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
   // If already authenticated, show signed-in state instead of redirecting
   if (!authLoading && isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAF6F1]">
-        <div className="max-w-md w-full mx-4">
-          <div className="bg-white border border-[#E8E2DA] p-8 text-center">
+      <div className="min-h-screen flex items-center justify-center bg-[#101828] pt-24 px-4">
+        <div className="max-w-md w-full">
+          <div className="bg-white border border-[#E4E8F0] rounded-2xl p-8 text-center shadow-xl">
             <div className="flex justify-center mb-6">
-              <div className="h-16 w-16 rounded-full bg-[#0F1B2D] flex items-center justify-center">
-                <span className="text-2xl font-bold text-white">
+              <div className="h-16 w-16 rounded-full bg-[#101828] flex items-center justify-center">
+                <span className="text-2xl font-bold text-[#C99A2E]">
                   {user?.name?.[0] || (user?.email?.[0]?.toUpperCase() || "A")}
                 </span>
               </div>
             </div>
-            <h1 className="text-xl font-bold tracking-tight mb-2">Already Signed In</h1>
-            <p className="text-sm text-[#8B8178] mb-6">
-              {user?.email || "You're currently signed in."}
+            <h1 className="text-xl font-bold tracking-tight text-[#101828] mb-2">
+              Signed In to Aibility
+            </h1>
+            <p className="text-sm text-[#667085] mb-6">
+              {user?.email || "Authenticated session active."}
             </p>
             <div className="space-y-3">
               <Link
                 to={redirectAfterAuth || "/"}
-                className="block w-full px-8 py-3 bg-[#0F1B2D] text-white text-sm font-medium hover:bg-[#0F1B2D]/90 transition-colors"
+                className="block w-full px-8 py-3 rounded-lg bg-[#101828] text-white text-sm font-semibold hover:bg-[#17243A] transition-colors"
               >
                 Continue
               </Link>
               <button
                 onClick={() => signOut()}
-                className="flex items-center justify-center gap-2 w-full px-8 py-3 border border-[#E8E2DA] text-sm text-[#8B8178] hover:text-[#1A1A1A] transition-colors"
+                className="flex items-center justify-center gap-2 w-full px-8 py-3 rounded-lg border border-[#E4E8F0] text-sm text-[#475467] hover:text-[#101828] transition-colors"
               >
                 <LogOut className="h-4 w-4" />
                 Sign Out
               </button>
               <Link
                 to="/admin"
-                className="flex items-center justify-center gap-2 text-sm text-[#B8860B] hover:text-[#B8860B]/80 transition-colors"
+                className="flex items-center justify-center gap-2 text-sm font-semibold text-[#C99A2E] hover:underline pt-1"
               >
                 <LayoutDashboard className="h-4 w-4" />
-                Go to Admin Panel
+                Open Admin Workspace
               </Link>
             </div>
           </div>
@@ -136,28 +138,24 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      
-      {/* Auth Content */}
+    <div className="min-h-screen flex flex-col bg-[#101828] pt-24 pb-12 px-4">
       <div className="flex-1 flex items-center justify-center">
-        <div className="flex items-center justify-center h-full flex-col">
-        <Card className="min-w-[350px] pb-0 border shadow-md">
+        <div className="flex items-center justify-center w-full max-w-md flex-col">
+        <Card className="w-full pb-0 border border-[#E4E8F0] rounded-2xl shadow-2xl bg-white overflow-hidden">
           {step === "signIn" ? (
             <>
               <CardHeader className="text-center">
               <div className="flex justify-center">
                     <img
                       src={logo}
-                      alt="Lock Icon"
-                      width={64}
-                      height={64}
-                      className="rounded-lg mb-4 mt-4 cursor-pointer"
+                      alt="Aibility"
+                      className="h-8 w-auto mb-3 mt-4 cursor-pointer object-contain"
                       onClick={() => navigate("/")}
                     />
                   </div>
-                <CardTitle className="text-xl">Get Started</CardTitle>
-                <CardDescription>
-                  Enter your email to log in or sign up
+                <CardTitle className="text-xl text-[#101828]">Sign In to Aibility</CardTitle>
+                <CardDescription className="text-[#667085]">
+                  Enter your email to verify via OTP or open Admin authentication
                 </CardDescription>
               </CardHeader>
               <form onSubmit={handleEmailSubmit}>
@@ -302,16 +300,11 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
             </>
           )}
 
-          <div className="py-4 px-6 text-xs text-center text-muted-foreground bg-muted border-t rounded-b-lg">
-            Secured by{" "}
-            <a
-              href="https://freebuff.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline hover:text-primary transition-colors"
-            >
-              freebuff.com
-            </a>
+          <div className="py-4 px-6 text-xs text-center text-[#667085] bg-[#F5F7FA] border-t border-[#E4E8F0]">
+            Aibility Authentication ·{" "}
+            <Link to="/" className="underline hover:text-[#101828] transition-colors">
+              aibility.co.in
+            </Link>
           </div>
         </Card>
         </div>

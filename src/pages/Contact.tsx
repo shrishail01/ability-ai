@@ -1,356 +1,341 @@
-import { motion } from "framer-motion";
-import {
-  Sparkles,
-  Mail,
-  Phone,
-  MapPin,
-  Send,
-  ArrowRight,
-  Clock,
-} from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router";
-import { useQuery, useMutation, useAction } from "convex/react";
+import { useSearchParams } from "react-router";
+import { useMutation, useAction } from "convex/react";
 import { api } from "../convex/_generated/api";
+import {
+  Clock,
+  Loader2,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Send,
+  CheckCircle2,
+} from "lucide-react";
+import { SeoHead } from "../components/shared/SeoHead";
+import { useCmsRuntime } from "../components/shared/DesignSystemProvider";
+
+const INQUIRY_PATHS = [
+  { id: "Student", label: "Student / Learner", hint: "Cohorts, Hackathon Cohort, or WhatsApp community" },
+  { id: "College", label: "College / Institution", hint: "Youth Connect, CodeBharat, workshops & hackathons" },
+  { id: "Business", label: "Business / Product", hint: "Ascend, GuruShakti, ClinicDoot, TapBill, Voice AI or Automations" },
+] as const;
 
 export default function Contact() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    company: "",
-    service: "",
-    message: "",
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [searchParams] = useSearchParams();
+  const initialType = searchParams.get("type") || "Student";
+  const initialTopic = searchParams.get("topic") || "";
+
+  const { siteSettings, footer } = useCmsRuntime();
   const saveMessage = useMutation(api.cms.saveContactMessage);
   const sendEmail = useAction(api.cms.sendContactEmail);
-  
-  const siteSettings = useQuery(api.cms.getAllSiteSettings);
-  const settings = siteSettings ?? {};
-  
-  const contactEmail = (settings.contact_email ?? "support@aibility.co.in").trim();
-  const contactPhone = (settings.contact_phone ?? "+1 (555) 123-4567").trim();
-  const officeAddress = settings.office_address ?? "123 Innovation Drive, San Francisco, CA 94105";
-  const twitterUrl = settings.social_twitter ?? "#";
-  const linkedinUrl = settings.social_linkedin ?? "#";
-  const githubUrl = settings.social_github ?? "#";
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  const [inquiryType, setInquiryType] = useState<string>(initialType);
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    organization: "",
+    topic: initialTopic,
+    message: "",
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const contactEmail = siteSettings.contact_email || "support@aibility.co.in";
+  const officeAddress =
+    siteSettings.office_address || "Vijayapura, Karnataka & Pune, Maharashtra, India";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
+    setSubmitting(true);
+    setError(null);
+
+    const formatted = `[${inquiryType.toUpperCase()} INQUIRY]
+Topic: ${form.topic || "General Inquiry"}
+Phone/WhatsApp: ${form.phone || "Not provided"}
+College / Organisation: ${form.organization || "Not provided"}
+
+Message:
+${form.message}`;
+
     try {
-      // 1. Always save submission directly to Convex database first
       await saveMessage({
-        name: formData.name,
-        email: formData.email,
-        company: formData.company || undefined,
-        service: formData.service || undefined,
-        message: formData.message,
+        name: form.name,
+        email: form.email,
+        company: form.organization || undefined,
+        organization: form.organization || undefined,
+        phone: form.phone || undefined,
+        inquiryType,
+        formKey: "contact_main",
+        service: form.topic || inquiryType,
+        message: formatted,
       });
 
-      // 2. Send email via Resend through Convex server-side action
       try {
         await sendEmail({
-          name: formData.name,
-          email: formData.email,
-          company: formData.company || undefined,
-          service: formData.service || undefined,
-          message: formData.message,
-          companyEmail: contactEmail || "support@aibility.co.in",
+          name: form.name,
+          email: form.email,
+          company: form.organization || undefined,
+          service: form.topic || inquiryType,
+          message: formatted,
+          companyEmail: contactEmail,
         });
-      } catch (emailError) {
-        // Email failed but message is safely saved in admin inbox
-        console.warn("Email delivery failed (saved in admin inbox):", emailError);
+      } catch {
+        // Inquiry stored safely in Convex even if external relay skips
       }
 
       setSubmitted(true);
-    } catch (error) {
-      console.error("Error submitting contact form to database:", error);
-      alert("An error occurred. Please try again later.");
+    } catch {
+      setError(`Unable to submit right now. Please write directly to ${contactEmail}.`);
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Hero */}
-      <section className="relative pt-32 pb-16 overflow-hidden">
-        <div className="absolute inset-0">
-          <div className="absolute top-1/3 left-1/4 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px]" />
-          <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-purple-500/10 rounded-full blur-[100px]" />
-        </div>
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-xs font-medium text-primary mb-4">
-              <Sparkles className="h-3 w-3" />
-              Get in Touch
-            </span>
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-4xl md:text-6xl font-bold tracking-tight mb-6"
-          >
-            Let's Build Something{" "}
-            <span className="text-gradient">Amazing</span>
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-muted-foreground max-w-2xl mx-auto text-sm md:text-base leading-relaxed"
-          >
-            Have a project in mind? We'd love to hear about it. Send us a message 
-            and we'll get back to you within 24 hours.
-          </motion.p>
+    <main className="min-h-screen bg-white text-[#101828]">
+      <SeoHead
+        route="/contact"
+        title="Contact Aibility | Student, College & Business Inquiries"
+        description="Connect with Aibility across Vijayapura & Pune for cohorts, college collaborations, or in-house AI product walkthroughs."
+      />
+
+      <section className="bg-[#101828] text-white pt-32 pb-18 border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <p className="eyebrow-label text-[#C99A2E]">Contact Aibility</p>
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight max-w-3xl">
+            Let's Discuss Programs, Campuses, or Products.
+          </h1>
+          <p className="text-base text-slate-300 max-w-2xl leading-relaxed">
+            Choose the inquiry track that fits best so your message reaches the right team promptly.
+          </p>
         </div>
       </section>
 
-      {/* Contact Content */}
-      <section className="py-10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-            {/* Contact Info */}
-            <div className="lg:col-span-2 space-y-6">
-              {[
-                {
-                  icon: Mail,
-                  label: "Email",
-                  value: contactEmail,
-                  href: `mailto:${contactEmail}`,
-                },
-                {
-                  icon: Phone,
-                  label: "Phone",
-                  value: contactPhone,
-                  href: `tel:${contactPhone.replace(/\D/g, "")}`,
-                },
-                {
-                  icon: MapPin,
-                  label: "Office",
-                  value: officeAddress,
-                  href: "#",
-                },
-                {
-                  icon: Clock,
-                  label: "Hours",
-                  value: "Mon-Fri: 9AM - 6PM PST",
-                },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <motion.div
-                    key={item.label}
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    className="glass-card rounded-2xl p-5 border border-white/5"
-                  >
-                    <div className="flex items-start gap-4">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <Icon className="h-6 w-6" />
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-0.5">{item.label}</p>
-                        {item.href ? (
-                          <a
-                            href={item.href}
-                            className="text-sm font-medium text-foreground hover:text-primary transition-colors"
-                          >
-                            {item.value}
-                          </a>
-                        ) : (
-                          <p className="text-sm font-medium">{item.value}</p>
-                        )}
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-
-              {/* Social Links */}
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                className="glass-card rounded-2xl p-5 border border-white/5"
-              >
-                <p className="text-sm font-medium mb-3">Follow Us</p>
-                <div className="flex gap-3">
-                  {[
-                    { label: "Twitter", href: twitterUrl },
-                    { label: "LinkedIn", href: linkedinUrl },
-                    { label: "GitHub", href: githubUrl },
-                  ].map((social) => (
-                    <a
-                      key={social.label}
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="rounded-xl bg-white/5 px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-white/10 transition-all"
-                    >
-                      {social.label}
-                    </a>
-                  ))}
-                </div>
-              </motion.div>
-            </div>
-
-            {/* Contact Form */}
-            <div className="lg:col-span-3">
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-              >
-                {submitted ? (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="glass-card rounded-2xl p-10 border border-primary/20 text-center"
-                  >
-                    <div className="flex items-center justify-center w-16 h-16 rounded-full bg-primary/20 mx-auto mb-4">
-                      <Send className="h-8 w-8 text-primary" />
-                    </div>
-                    <h3 className="text-xl font-semibold mb-2">Message Sent!</h3>
-                    <p className="text-muted-foreground text-sm mb-6">
-                      Thanks for reaching out. We'll get back to you within 24 hours.
-                    </p>
-                    <button
-                      onClick={() => setSubmitted(false)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-white"
-                    >
-                      Send Another Message
-                    </button>
-                  </motion.div>
-                ) : (
-                  <form
-                    onSubmit={handleSubmit}
-                    className="glass-card rounded-2xl p-8 border border-white/5 space-y-5"
-                  >
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-sm font-medium mb-1.5">Name</label>
-                        <input
-                          type="text"
-                          name="name"
-                          required
-                          value={formData.name}
-                          onChange={handleChange}
-                          className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                          placeholder="Your name"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium mb-1.5">Email</label>
-                        <input
-                          type="email"
-                          name="email"
-                          required
-                          value={formData.email}
-                          onChange={handleChange}
-                          className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                          placeholder="you@example.com"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium mb-1.5">Company</label>
-                      <input
-                        type="text"
-                        name="company"
-                        value={formData.company}
-                        onChange={handleChange}
-                        className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                        placeholder="Your company (optional)"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium mb-1.5">Service Interested In</label>
-                      <select
-                        name="service"
-                        value={formData.service}
-                        onChange={handleChange}
-                        className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+      <section className="py-16 sm:py-20 bg-[#F5F7FA]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
+          {/* Contact Form */}
+          <div className="lg:col-span-7 rounded-2xl bg-white border border-[#E4E8F0] p-7 sm:p-9 shadow-xs">
+            {submitted ? (
+              <div className="py-10 text-center space-y-4">
+                <CheckCircle2 className="h-12 w-12 text-emerald-600 mx-auto" />
+                <h2 className="text-2xl font-bold text-[#101828]">Inquiry Sent</h2>
+                <p className="text-sm text-[#475467] max-w-md mx-auto leading-relaxed">
+                  Thank you, {form.name}. Your inquiry has been logged and sent to{" "}
+                  <strong>{contactEmail}</strong>.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setForm({
+                      name: "",
+                      email: "",
+                      phone: "",
+                      organization: "",
+                      topic: "",
+                      message: "",
+                    });
+                  }}
+                  className="px-5 py-2.5 rounded-lg bg-[#101828] text-white text-sm font-semibold"
+                >
+                  Send Another Message
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#667085] mb-3">
+                    1. Who are you inquiring as?
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {INQUIRY_PATHS.map((path) => (
+                      <button
+                        key={path.id}
+                        type="button"
+                        onClick={() => setInquiryType(path.id)}
+                        className={`p-3 rounded-xl border text-left transition-all ${
+                          inquiryType === path.id
+                            ? "bg-[#101828] text-white border-[#101828]"
+                            : "bg-[#F8FAFC] text-[#101828] border-[#E4E8F0] hover:border-[#CBD5E1]"
+                        }`}
                       >
-                        <option value="">Select a service</option>
-                        <option>Website Development</option>
-                        <option>Mobile App Development</option>
-                        <option>AI Solutions</option>
-                        <option>SaaS Development</option>
-                        <option>UI/UX Design</option>
-                        <option>Other</option>
-                      </select>
+                        <div className="text-xs font-bold">{path.label}</div>
+                        <div
+                          className={`text-[11px] mt-1 leading-snug ${
+                            inquiryType === path.id ? "text-slate-300" : "text-[#667085]"
+                          }`}
+                        >
+                          {path.hint}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-[#344054] mb-1.5">
+                      Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      placeholder="Your full name"
+                      className="w-full h-11 px-3.5 rounded-lg border border-[#E4E8F0] text-sm focus:outline-none focus:border-[#C99A2E]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#344054] mb-1.5">
+                      Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={form.email}
+                      onChange={(e) => setForm({ ...form, email: e.target.value })}
+                      placeholder="you@example.com"
+                      className="w-full h-11 px-3.5 rounded-lg border border-[#E4E8F0] text-sm focus:outline-none focus:border-[#C99A2E]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-[#344054] mb-1.5">
+                      Phone / WhatsApp
+                    </label>
+                    <input
+                      type="tel"
+                      value={form.phone}
+                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                      placeholder="+91 XXXXX XXXXX"
+                      className="w-full h-11 px-3.5 rounded-lg border border-[#E4E8F0] text-sm focus:outline-none focus:border-[#C99A2E]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#344054] mb-1.5">
+                      College / Company / City
+                    </label>
+                    <input
+                      type="text"
+                      value={form.organization}
+                      onChange={(e) =>
+                        setForm({ ...form, organization: e.target.value })
+                      }
+                      placeholder="Institution or organisation"
+                      className="w-full h-11 px-3.5 rounded-lg border border-[#E4E8F0] text-sm focus:outline-none focus:border-[#C99A2E]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#344054] mb-1.5">
+                    Topic / Product / Program of Interest
+                  </label>
+                  <input
+                    type="text"
+                    value={form.topic}
+                    onChange={(e) => setForm({ ...form, topic: e.target.value })}
+                    placeholder="e.g., 35–45 Day AI Training, Youth Connect, ClinicDoot, TapBill..."
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#E4E8F0] text-sm focus:outline-none focus:border-[#C99A2E]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#344054] mb-1.5">
+                    Message *
+                  </label>
+                  <textarea
+                    required
+                    rows={4}
+                    value={form.message}
+                    onChange={(e) => setForm({ ...form, message: e.target.value })}
+                    placeholder="Tell us how Aibility can help..."
+                    className="w-full p-3.5 rounded-lg border border-[#E4E8F0] text-sm focus:outline-none focus:border-[#C99A2E]"
+                  />
+                </div>
+
+                {error && <p className="text-xs text-red-600">{error}</p>}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full h-12 rounded-lg bg-[#101828] text-white text-sm font-semibold hover:bg-[#17243A] transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-60"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Sending...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" />
+                      <span>Send Inquiry</span>
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
+          </div>
+
+          {/* Direct Details */}
+          <div className="lg:col-span-5 space-y-5">
+            <div className="p-7 rounded-2xl bg-[#101828] text-white space-y-5">
+              <h2 className="text-xl font-bold">Direct Channels</h2>
+              <div className="space-y-4 text-sm text-slate-300">
+                <a
+                  href={`mailto:${contactEmail}`}
+                  className="flex items-start gap-3 hover:text-white transition-colors"
+                >
+                  <Mail className="h-5 w-5 text-[#C99A2E] shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs uppercase tracking-wider text-slate-400">
+                      Support & Partnerships Email
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium mb-1.5">Message</label>
-                      <textarea
-                        name="message"
-                        rows={5}
-                        required
-                        value={formData.message}
-                        onChange={handleChange}
-                        className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none"
-                        placeholder="Tell us about your project..."
-                      />
+                    <div className="font-medium text-white">{contactEmail}</div>
+                  </div>
+                </a>
+
+                <div className="flex items-start gap-3">
+                  <MapPin className="h-5 w-5 text-[#C99A2E] shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs uppercase tracking-wider text-slate-400">
+                      Presence
                     </div>
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-medium text-white hover:shadow-lg hover:shadow-primary/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {!isSubmitting && <Send className="h-4 w-4" />}
-                      {isSubmitting ? "Sending..." : "Send Message"}
-                    </button>
-                  </form>
-                )}
-              </motion.div>
+                    <div>{officeAddress}</div>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Clock className="h-5 w-5 text-[#C99A2E] shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs uppercase tracking-wider text-slate-400">
+                      Working Hours
+                    </div>
+                    <div>Monday – Saturday · 10:00 AM – 6:30 PM IST</div>
+                  </div>
+                </div>
+              </div>
+
+              {footer.whatsappUrl.startsWith("http") && (
+                <a
+                  href={footer.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 w-full h-11 rounded-lg bg-[#C99A2E] text-[#101828] text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#D8AA3F]"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>{footer.whatsappLabel}</span>
+                </a>
+              )}
             </div>
           </div>
         </div>
       </section>
-
-
-
-      {/* CTA */}
-      <section className="py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary/20 to-purple-500/10 border border-primary/20 p-10 md:p-16 text-center"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">
-              Prefer a Quick Call?
-            </h2>
-            <p className="text-muted-foreground mb-8 text-sm max-w-xl mx-auto">
-              Schedule a free 30-minute consultation to discuss your project.
-            </p>
-            <a
-              href={`tel:${contactPhone.replace(/\D/g, "")}`}
-              className="inline-flex items-center gap-2 rounded-2xl bg-primary px-8 py-4 text-sm font-semibold text-white hover:shadow-2xl hover:shadow-primary/30 transition-all"
-            >
-              <Phone className="h-4 w-4" />
-              {contactPhone}
-            </a>
-          </motion.div>
-        </div>
-      </section>
-    </div>
+    </main>
   );
 }
