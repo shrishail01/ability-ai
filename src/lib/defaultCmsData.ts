@@ -585,19 +585,19 @@ export const DEFAULT_COLLEGE_PROGRAMS: CollegeInitiativeRecord[] = [
     order: 1,
   },
   {
-    slug: "codebharat-initiative",
-    title: "CodeBharat",
-    programCategory: "codebharat",
-    subtitle: "Grassroots Student Coding & Innovation Culture",
+    slug: "institutional-training-collaborations",
+    title: "Institutional AI & Tech Collaborations",
+    programCategory: "collaboration",
+    subtitle: "Structured Departmental & Campus Partnerships",
     description:
-      "CodeBharat champions accessible, high-ambition coding and software creation culture among student builders—empowering campuses to host collaborative build challenges and peer learning.",
+      "Multi-session departmental collaborations tailored for engineering institutions seeking hands-on student project mentoring and practical emerging-tech exposure.",
     highlights: [
-      "Encourages hands-on software building in Tier-2/3 and metro campuses alike",
-      "Team collaboration and open problem-solving challenges",
-      "Pathway to national-level hackathons and cohort mentorship",
+      "Tailored to faculty objectives and student skill levels",
+      "Hands-on project mentoring alongside coursework",
+      "Connects active builders into Aibility student cohorts",
     ],
     gallery: [],
-    ctaLabel: "Collaborate on CodeBharat",
+    ctaLabel: "Discuss Institutional Partnership",
     ctaUrl: "/contact?type=College",
     featured: true,
     status: "published",
@@ -785,7 +785,7 @@ export const DEFAULT_HOMEPAGE_SECTIONS: PageSectionRecord[] = [
       {
         number: "03",
         title: "For Colleges",
-        description: "Campus AI sessions, Youth Connect, CodeBharat, and institutional hackathons bringing practice to campus.",
+        description: "Campus AI sessions, Youth Connect, practical workshops, and institutional hackathons bringing building to campus.",
         href: "/for-colleges",
         ctaLabel: "Partner With Us",
       },
@@ -857,7 +857,7 @@ export const DEFAULT_HOMEPAGE_SECTIONS: PageSectionRecord[] = [
     eyebrow: "CAMPUS & INSTITUTIONAL COLLABORATIONS",
     title: "For Colleges & Youth Connect",
     subtitle:
-      "Empowering engineering campuses, faculty coordinators, and student chapters through Youth Connect, CodeBharat, and applied workshops.",
+      "Empowering engineering campuses, faculty coordinators, and student chapters through Youth Connect, applied workshops, and campus collaborations.",
     buttonsJson: JSON.stringify([
       { label: "Explore For Colleges", href: "/for-colleges", variant: "primary" },
       { label: "Request Campus Proposal", href: "/contact?type=College", variant: "outline" },

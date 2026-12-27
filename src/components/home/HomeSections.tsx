@@ -91,7 +91,7 @@ const CREDIBILITY_PILLARS = [
   {
     title: "Grounded Institutional Collaborations",
     description:
-      "We partner directly with campuses and student chapters through Youth Connect and CodeBharat across Vijayapura, Pune, and beyond.",
+      "We partner directly with campuses and student chapters through Youth Connect and practical sessions across Vijayapura, Pune, and beyond.",
   },
   {
     title: "Honest Verified Communication",
@@ -103,7 +103,7 @@ const CREDIBILITY_PILLARS = [
 const CAMPUS_JOURNEY_STEPS = [
   { step: "01", label: "Youth Connect", sub: "Campus orientation" },
   { step: "02", label: "Applied Labs", sub: "Hands-on AI practice" },
-  { step: "03", label: "CodeBharat", sub: "Collaborative sprints" },
+  { step: "03", label: "Build Sprints", sub: "Collaborative prototyping" },
   { step: "04", label: "Hackathon Cohort", sub: "Demo & pitch day" },
 ];
 

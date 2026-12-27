@@ -16,7 +16,7 @@ import { useCmsRuntime } from "../components/shared/DesignSystemProvider";
 
 const INQUIRY_PATHS = [
   { id: "Student", label: "Student / Learner", hint: "Cohorts, Hackathon Cohort, or WhatsApp community" },
-  { id: "College", label: "College / Institution", hint: "Youth Connect, CodeBharat, workshops & hackathons" },
+  { id: "College", label: "College / Institution", hint: "Youth Connect, workshops, sessions & campus sprints" },
   { id: "Business", label: "Business / Product", hint: "Ascend, GuruShakti, ClinicDoot, TapBill, Voice AI or Automations" },
 ] as const;
 

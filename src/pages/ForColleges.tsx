@@ -105,8 +105,8 @@ ${form.message}`;
       <ScrollProgressBar />
       <SeoHead
         route="/for-colleges"
-        title="For Colleges & Youth Connect | Aibility — Campus AI Programs & CodeBharat"
-        description="Bring practical AI workshops, Youth Connect, CodeBharat, and hackathon sprints to your engineering college or institution with Aibility."
+        title="For Colleges & Youth Connect | Aibility — Campus AI Sessions & Workshops"
+        description="Bring practical AI workshops, Youth Connect, institutional collaborations, and hackathon sprints to your engineering college with Aibility."
       />
 
       <section className="bg-[#101828] text-white pt-32 pb-20 border-b border-white/10">
@@ -121,7 +121,7 @@ ${form.message}`;
             For Colleges, Student Chapters & Youth Connect.
           </h1>
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-            Partner with Aibility to host Youth Connect dialogues, CodeBharat initiatives, hands-on AI & cybersecurity workshops, and structured campus hackathons.
+            Partner with Aibility to host Youth Connect dialogues, institutional collaborations, hands-on AI & cybersecurity workshops, and structured campus hackathons.
           </p>
         </div>
       </section>
@@ -297,7 +297,7 @@ ${form.message}`;
                     >
                       <option>College AI Session / Workshop</option>
                       <option>Youth Connect Program</option>
-                      <option>CodeBharat Campus Initiative</option>
+                      <option>Institutional Training Collaboration</option>
                       <option>Campus Hackathon Cohort / Sprint</option>
                       <option>Cybersecurity Training Workshop</option>
                     </select>

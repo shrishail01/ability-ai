@@ -538,7 +538,7 @@ export function AdminCollegesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-[#101828]">For Colleges & Youth Connect</h1>
-          <p className="text-sm text-[#667085]">Youth Connect, CodeBharat, Campus Workshops, Hackathons</p>
+          <p className="text-sm text-[#667085]">Youth Connect, Campus Workshops, Institutional Collaborations, Hackathons</p>
         </div>
         <div className="flex gap-2">
           {rows.length === 0 && (
@@ -623,11 +623,10 @@ export function AdminCollegesPage() {
             className="h-10 px-3 rounded-lg border border-[#E4E8F0] text-sm"
           >
             <option value="youth_connect">Youth Connect</option>
-            <option value="codebharat">CodeBharat</option>
             <option value="workshop">Workshop</option>
             <option value="session">AI Session</option>
-            <option value="hackathon">Hackathon</option>
-            <option value="collaboration">Collaboration</option>
+            <option value="hackathon">Hackathon Event</option>
+            <option value="collaboration">Institutional Collaboration</option>
           </select>
           <input
             placeholder="Location (optional)"
@@ -1027,7 +1026,7 @@ export function AdminHighlightsPage() {
           />
           <input
             required
-            placeholder="URL Slug (e.g. codebharat-vijayapura-session)"
+            placeholder="URL Slug (e.g. campus-ai-workshop-vijayapura)"
             value={storyForm.slug}
             onChange={(e) => setStoryForm({ ...storyForm, slug: e.target.value })}
             className="h-10 px-3 rounded-lg border border-[#E4E8F0] text-sm"
