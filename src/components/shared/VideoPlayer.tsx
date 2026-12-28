@@ -21,9 +21,14 @@ function extractYouTubeEmbed(url: string): string | null {
     if (u.hostname.includes("youtu.be")) {
       id = u.pathname.replace("/", "");
     } else if (u.hostname.includes("youtube.com")) {
-      id = u.searchParams.get("v") || u.pathname.split("/embed/")[1] || "";
+      id =
+        u.searchParams.get("v") ||
+        u.pathname.split("/embed/")[1] ||
+        u.pathname.split("/shorts/")[1] ||
+        u.pathname.split("/live/")[1] ||
+        "";
     }
-    id = id.split("&")[0].split("?")[0];
+    id = id.split("&")[0].split("?")[0].split("/")[0];
     if (!id) return null;
     return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1`;
   } catch {

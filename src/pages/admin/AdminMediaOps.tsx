@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import {
   Box,
+  CheckCircle2,
   Copy,
   Film,
   Globe,
@@ -193,6 +194,11 @@ export function AdminVideos3DPage() {
   const upsertModel = useMutation(api.cmsMedia.upsertModel3DAsset);
   const deleteModel = useMutation(api.cmsMedia.deleteModel3DAsset);
 
+  const [videoUploading, setVideoUploading] = useState(false);
+  const [videoFileName, setVideoFileName] = useState("");
+  const [modelUploading, setModelUploading] = useState(false);
+  const [modelFileName, setModelFileName] = useState("");
+
   const [vForm, setVForm] = useState({
     title: "",
     description: "",
@@ -224,6 +230,7 @@ export function AdminVideos3DPage() {
       headers: { "Content-Type": file.type || "application/octet-stream" },
       body: file,
     });
+    if (!res.ok) throw new Error("Storage upload failed");
     const { storageId } = (await res.json()) as { storageId: string };
     return storageId;
   };
@@ -247,30 +254,47 @@ export function AdminVideos3DPage() {
         <form
           onSubmit={async (e) => {
             e.preventDefault();
-            if (!vForm.title) return;
-            await upsertVideo({
-              title: vForm.title,
-              description: vForm.description || undefined,
-              sourceType: vForm.sourceType,
-              storageId: vForm.storageId ? (vForm.storageId as Id<"_storage">) : undefined,
-              externalUrl: vForm.externalUrl || undefined,
-              thumbnailUrl: vForm.thumbnailUrl || undefined,
-              category: vForm.category,
-              autoplayMuted: false,
-              loop: false,
-              controls: true,
-              status: "published",
-            });
-            setVForm({
-              title: "",
-              description: "",
-              sourceType: "youtube",
-              externalUrl: "",
-              storageId: "",
-              thumbnailUrl: "",
-              category: "Community",
-            });
-            toast.success("Video asset published.");
+            if (!vForm.title.trim()) return;
+            if (videoUploading) {
+              toast.info("Please wait for video upload to finish.");
+              return;
+            }
+            if (vForm.sourceType === "upload" && !vForm.storageId) {
+              toast.error("Please select an MP4/WebM file and wait for upload before saving.");
+              return;
+            }
+            if (vForm.sourceType !== "upload" && !vForm.externalUrl.trim()) {
+              toast.error("Please enter a valid video URL.");
+              return;
+            }
+            try {
+              await upsertVideo({
+                title: vForm.title.trim(),
+                description: vForm.description || undefined,
+                sourceType: vForm.sourceType,
+                storageId: vForm.storageId ? (vForm.storageId as Id<"_storage">) : undefined,
+                externalUrl: vForm.externalUrl.trim() || undefined,
+                thumbnailUrl: vForm.thumbnailUrl.trim() || undefined,
+                category: vForm.category,
+                autoplayMuted: false,
+                loop: false,
+                controls: true,
+                status: "published",
+              });
+              setVForm({
+                title: "",
+                description: "",
+                sourceType: "youtube",
+                externalUrl: "",
+                storageId: "",
+                thumbnailUrl: "",
+                category: "Community",
+              });
+              setVideoFileName("");
+              toast.success("Video asset published.");
+            } catch (err) {
+              toast.error(err instanceof Error ? err.message : "Failed to save video.");
+            }
           }}
           className="grid grid-cols-1 md:grid-cols-2 gap-4"
         >
@@ -298,20 +322,47 @@ export function AdminVideos3DPage() {
           </select>
 
           {vForm.sourceType === "upload" ? (
-            <input
-              type="file"
-              accept="video/mp4,video/webm"
-              onChange={async (e) => {
-                const f = e.target.files?.[0];
-                if (!f) return;
-                const sid = await uploadBinary(f);
-                setVForm((p) => ({ ...p, storageId: sid }));
-                toast.success("MP4 video uploaded.");
-              }}
-              className="md:col-span-2 text-xs"
-            />
+            <div className="md:col-span-2 p-4 rounded-xl bg-[#F8FAFC] border border-dashed border-[#CBD5E1] space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <input
+                  type="file"
+                  accept="video/mp4,video/webm"
+                  disabled={videoUploading}
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    setVideoUploading(true);
+                    setVideoFileName(f.name);
+                    try {
+                      const sid = await uploadBinary(f);
+                      setVForm((p) => ({ ...p, storageId: sid }));
+                      toast.success("MP4 video uploaded and ready to save.");
+                    } catch (err) {
+                      setVideoFileName("");
+                      toast.error(err instanceof Error ? err.message : "Video upload failed.");
+                    } finally {
+                      setVideoUploading(false);
+                    }
+                  }}
+                  className="text-xs"
+                />
+                {videoUploading && (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C99A2E]">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Uploading {videoFileName}...
+                  </span>
+                )}
+                {!videoUploading && vForm.storageId && (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                    <CheckCircle2 className="h-4 w-4" />
+                    Ready: {videoFileName}
+                  </span>
+                )}
+              </div>
+            </div>
           ) : (
             <input
+              required
               placeholder="Video URL (YouTube, Vimeo, or MP4 HTTPS URL)"
               value={vForm.externalUrl}
               onChange={(e) => setVForm({ ...vForm, externalUrl: e.target.value })}
@@ -327,9 +378,10 @@ export function AdminVideos3DPage() {
           />
           <button
             type="submit"
-            className="md:col-span-2 h-10 rounded-lg bg-[#101828] text-white text-xs font-semibold"
+            disabled={videoUploading}
+            className="md:col-span-2 h-10 rounded-lg bg-[#101828] text-white text-xs font-semibold disabled:opacity-60"
           >
-            Save Video Asset
+            {videoUploading ? "Uploading Video File..." : "Save Video Asset"}
           </button>
         </form>
 
@@ -366,10 +418,21 @@ export function AdminVideos3DPage() {
         <form
           onSubmit={async (e) => {
             e.preventDefault();
-            if (!mForm.title) return;
+            if (!mForm.title.trim()) return;
+            if (modelUploading) {
+              toast.info("Please wait for 3D model upload to finish.");
+              return;
+            }
+            if (
+              (mForm.sourceType === "glb_upload" || mForm.sourceType === "gltf_upload") &&
+              !mForm.storageId
+            ) {
+              toast.error("Please upload a .glb or .gltf file first.");
+              return;
+            }
             try {
               await upsertModel({
-                title: mForm.title,
+                title: mForm.title.trim(),
                 description: mForm.description || undefined,
                 sourceType: mForm.sourceType,
                 storageId: mForm.storageId ? (mForm.storageId as Id<"_storage">) : undefined,
@@ -382,6 +445,7 @@ export function AdminVideos3DPage() {
                 displaySize: mForm.displaySize,
                 status: "published",
               });
+              setModelFileName("");
               toast.success("3D Model asset saved.");
             } catch (err) {
               toast.error(err instanceof Error ? err.message : "Failed to save 3D model.");
@@ -413,18 +477,40 @@ export function AdminVideos3DPage() {
           </select>
 
           {(mForm.sourceType === "glb_upload" || mForm.sourceType === "gltf_upload") ? (
-            <input
-              type="file"
-              accept=".glb,.gltf"
-              onChange={async (e) => {
-                const f = e.target.files?.[0];
-                if (!f) return;
-                const sid = await uploadBinary(f);
-                setMForm((p) => ({ ...p, storageId: sid }));
-                toast.success("3D asset uploaded.");
-              }}
-              className="md:col-span-2 text-xs"
-            />
+            <div className="md:col-span-2 p-4 rounded-xl bg-[#F8FAFC] border border-dashed border-[#CBD5E1] flex flex-wrap items-center justify-between gap-3">
+              <input
+                type="file"
+                accept=".glb,.gltf"
+                disabled={modelUploading}
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  setModelUploading(true);
+                  setModelFileName(f.name);
+                  try {
+                    const sid = await uploadBinary(f);
+                    setMForm((p) => ({ ...p, storageId: sid }));
+                    toast.success("3D asset uploaded and ready to save.");
+                  } catch (err) {
+                    setModelFileName("");
+                    toast.error(err instanceof Error ? err.message : "3D upload failed.");
+                  } finally {
+                    setModelUploading(false);
+                  }
+                }}
+                className="text-xs"
+              />
+              {modelUploading && (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C99A2E]">
+                  <Loader2 className="h-4 w-4 animate-spin" /> Uploading {modelFileName}...
+                </span>
+              )}
+              {!modelUploading && mForm.storageId && (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                  <CheckCircle2 className="h-4 w-4" /> Ready: {modelFileName}
+                </span>
+              )}
+            </div>
           ) : mForm.sourceType === "sketchfab" ? (
             <input
               placeholder="https://sketchfab.com/models/.../embed"
@@ -471,9 +557,10 @@ export function AdminVideos3DPage() {
           </div>
           <button
             type="submit"
-            className="md:col-span-2 h-10 rounded-lg bg-[#101828] text-white text-xs font-semibold"
+            disabled={modelUploading}
+            className="md:col-span-2 h-10 rounded-lg bg-[#101828] text-white text-xs font-semibold disabled:opacity-60"
           >
-            Save 3D Model Asset
+            {modelUploading ? "Uploading 3D Model..." : "Save 3D Model Asset"}
           </button>
         </form>
 
