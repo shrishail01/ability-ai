@@ -18,7 +18,9 @@ import {
   Calendar,
   Cpu,
   Edit3,
+  FolderOpen,
   GraduationCap,
+  Image as ImageIcon,
   Loader2,
   Plus,
   Sparkles,
@@ -891,6 +893,7 @@ export function AdminHighlightsPage() {
   const upsertHighlight = useMutation(api.cmsDomain.upsertHighlight);
   const deleteHighlight = useMutation(api.cmsDomain.deleteHighlight);
   const getUploadUrl = useMutation(api.cmsMedia.generateMediaUploadUrl);
+  const createMediaAsset = useMutation(api.cmsMedia.createMediaAsset);
 
   const [monthForm, setMonthForm] = useState({
     monthName: "",
@@ -898,6 +901,13 @@ export function AdminHighlightsPage() {
     monthSlug: "",
     summary: "",
   });
+
+  const [editingStoryId, setEditingStoryId] = useState<Id<"highlights_achievements"> | undefined>(
+    undefined,
+  );
+  const [albumFolder, setAlbumFolder] = useState("highlights-album");
+  const [uploadProgress, setUploadProgress] = useState<string | null>(null);
+  const [previewUrlMap, setPreviewUrlMap] = useState<Record<string, string>>({});
 
   const [storyForm, setStoryForm] = useState({
     title: "",
@@ -909,12 +919,72 @@ export function AdminHighlightsPage() {
     location: "",
     eventDate: "",
     coverImage: "",
+    gallery: [] as string[],
     videoAssetId: "",
     model3dAssetId: "",
     featured: true,
     showOnHomepage: true,
     status: "published" as "draft" | "published" | "archived",
   });
+
+  const isImageFile = (file: File) =>
+    file.type.startsWith("image/") ||
+    /\.(png|jpe?g|webp|gif|avif|svg)$/i.test(file.name);
+
+  const uploadHighlightFiles = async (fileList: FileList | null, asCoverOnly = false) => {
+    if (!fileList || fileList.length === 0) return;
+    const validFiles = Array.from(fileList).filter(isImageFile);
+    if (validFiles.length === 0) {
+      toast.error("No image files found in selection.");
+      return;
+    }
+
+    const folderTag =
+      albumFolder.trim() || storyForm.slug.trim() || "highlights";
+
+    try {
+      const addedIds: string[] = [];
+      for (let i = 0; i < validFiles.length; i++) {
+        const file = validFiles[i];
+        setUploadProgress(`Uploading ${i + 1} / ${validFiles.length}...`);
+        const storageId = await uploadToConvex(file, () => getUploadUrl({}));
+        const objectUrl = URL.createObjectURL(file);
+        setPreviewUrlMap((prev) => ({ ...prev, [storageId]: objectUrl }));
+
+        await createMediaAsset({
+          title: file.name,
+          altText: storyForm.title || file.name,
+          category: "Highlights",
+          folder: folderTag,
+          kind: "image",
+          storageId: storageId as Id<"_storage">,
+          url: storageId,
+          mimeType: file.type || "image/png",
+          sizeBytes: file.size,
+        });
+
+        addedIds.push(storageId);
+      }
+
+      if (asCoverOnly) {
+        setStoryForm((prev) => ({ ...prev, coverImage: addedIds[0] }));
+        toast.success("Cover photo uploaded.");
+      } else {
+        setStoryForm((prev) => ({
+          ...prev,
+          coverImage: prev.coverImage || addedIds[0],
+          gallery: [...prev.gallery, ...addedIds],
+        }));
+        toast.success(
+          `Uploaded ${addedIds.length} photo(s) into album "${folderTag}".`,
+        );
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed.");
+    } finally {
+      setUploadProgress(null);
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -1020,6 +1090,7 @@ export function AdminHighlightsPage() {
               return;
             }
             await upsertHighlight({
+              id: editingStoryId,
               slug: storyForm.slug.trim().toLowerCase(),
               monthSlug: storyForm.monthSlug,
               title: storyForm.title.trim(),
@@ -1028,8 +1099,8 @@ export function AdminHighlightsPage() {
               category: storyForm.category,
               eventDate: storyForm.eventDate || undefined,
               location: storyForm.location || undefined,
-              coverImage: storyForm.coverImage || undefined,
-              gallery: [],
+              coverImage: storyForm.coverImage || storyForm.gallery[0] || undefined,
+              gallery: storyForm.gallery,
               videoAssetId: storyForm.videoAssetId || undefined,
               model3dAssetId: storyForm.model3dAssetId || undefined,
               featured: storyForm.featured,
@@ -1037,6 +1108,7 @@ export function AdminHighlightsPage() {
               status: storyForm.status,
               order: items.length + 1,
             });
+            setEditingStoryId(undefined);
             setStoryForm({
               title: "",
               slug: "",
@@ -1047,6 +1119,7 @@ export function AdminHighlightsPage() {
               location: "",
               eventDate: "",
               coverImage: "",
+              gallery: [],
               videoAssetId: "",
               model3dAssetId: "",
               featured: true,
@@ -1142,8 +1215,142 @@ export function AdminHighlightsPage() {
             ))}
           </select>
 
-          <div className="md:col-span-2 flex flex-wrap items-center gap-4">
-            <label className="flex items-center gap-2 text-xs font-medium">
+          {/* Photo, Folder & Gallery Uploader */}
+          <div className="md:col-span-2 rounded-xl bg-[#F8FAFC] border border-[#E4E8F0] p-4 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold text-[#101828]">
+                  Photos, Album Folder & Event Gallery
+                </p>
+                <p className="text-[11px] text-[#667085]">
+                  Upload individual photos, select multiple files, or pick an entire local folder of event photos.
+                </p>
+              </div>
+              {uploadProgress && (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C99A2E]">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  {uploadProgress}
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-[11px] font-medium text-[#475467] mb-1">
+                  Media Library Folder Name
+                </label>
+                <input
+                  type="text"
+                  value={albumFolder}
+                  onChange={(e) => setAlbumFolder(e.target.value)}
+                  placeholder="e.g. codebharat-2-0"
+                  className="w-full h-9 px-3 rounded-lg border border-[#E4E8F0] bg-white text-xs"
+                />
+              </div>
+
+              <label className="flex items-center justify-center gap-2 h-9 mt-auto px-3 rounded-lg border border-[#CBD5E1] bg-white hover:border-[#C99A2E] text-xs font-semibold text-[#101828] cursor-pointer">
+                <ImageIcon className="h-3.5 w-3.5 text-[#C99A2E]" />
+                <span>Add Cover Photo</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={Boolean(uploadProgress)}
+                  onChange={(e) => uploadHighlightFiles(e.target.files, true)}
+                  className="hidden"
+                />
+              </label>
+
+              <div className="flex gap-2 mt-auto">
+                <label className="flex-1 flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-lg border border-[#CBD5E1] bg-white hover:border-[#C99A2E] text-xs font-semibold text-[#101828] cursor-pointer">
+                  <Plus className="h-3.5 w-3.5 text-[#C99A2E]" />
+                  <span>Multi Photos</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    disabled={Boolean(uploadProgress)}
+                    onChange={(e) => uploadHighlightFiles(e.target.files, false)}
+                    className="hidden"
+                  />
+                </label>
+
+                <label className="flex-1 flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-lg bg-[#101828] text-white hover:bg-[#17243A] text-xs font-semibold cursor-pointer">
+                  <FolderOpen className="h-3.5 w-3.5 text-[#C99A2E]" />
+                  <span>Upload Folder</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    disabled={Boolean(uploadProgress)}
+                    {...({ webkitdirectory: "", directory: "" } as React.InputHTMLAttributes<HTMLInputElement>)}
+                    onChange={(e) => uploadHighlightFiles(e.target.files, false)}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
+
+            {(storyForm.coverImage || storyForm.gallery.length > 0) && (
+              <div className="space-y-2 pt-2 border-t border-[#E4E8F0]">
+                <div className="text-[11px] font-medium text-[#475467]">
+                  Selected Photos ({storyForm.gallery.length} in gallery
+                  {storyForm.coverImage ? " · Cover set" : ""})
+                </div>
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                  {Array.from(
+                    new Set(
+                      [storyForm.coverImage, ...storyForm.gallery].filter(Boolean),
+                    ),
+                  ).map((photoKey) => {
+                    const src = previewUrlMap[photoKey] || photoKey;
+                    const isCover = storyForm.coverImage === photoKey;
+                    return (
+                      <div
+                        key={photoKey}
+                        className={`relative rounded-lg overflow-hidden border bg-white ${
+                          isCover ? "border-[#C99A2E] ring-2 ring-[#C99A2E]/40" : "border-[#E4E8F0]"
+                        }`}
+                      >
+                        <img
+                          src={src}
+                          alt="Highlight upload preview"
+                          className="w-full h-16 object-cover"
+                        />
+                        <div className="flex items-center justify-between px-1.5 py-1 bg-white text-[10px]">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setStoryForm((prev) => ({ ...prev, coverImage: photoKey }))
+                            }
+                            className={`font-semibold ${
+                              isCover ? "text-[#C99A2E]" : "text-[#475467] hover:text-[#101828]"
+                            }`}
+                          >
+                            {isCover ? "Cover" : "Set Cover"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setStoryForm((prev) => ({
+                                ...prev,
+                                coverImage:
+                                  prev.coverImage === photoKey ? "" : prev.coverImage,
+                                gallery: prev.gallery.filter((g) => g !== photoKey),
+                              }))
+                            }
+                            className="text-red-500 hover:text-red-700 font-bold"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <label className="flex items-center gap-2 text-xs font-medium pt-1">
               <input
                 type="checkbox"
                 checked={storyForm.showOnHomepage}
@@ -1153,26 +1360,45 @@ export function AdminHighlightsPage() {
               />
               Show on Homepage Highlights
             </label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                const sid = await uploadToConvex(file, () => getUploadUrl({}));
-                setStoryForm((prev) => ({ ...prev, coverImage: sid }));
-                toast.success("Cover image uploaded.");
-              }}
-              className="text-xs"
-            />
           </div>
 
-          <button
-            type="submit"
-            className="md:col-span-2 h-10 rounded-lg bg-[#101828] text-white text-xs font-semibold"
-          >
-            Publish Highlight Story
-          </button>
+          <div className="md:col-span-2 flex gap-2">
+            <button
+              type="submit"
+              disabled={Boolean(uploadProgress)}
+              className="flex-1 h-10 rounded-lg bg-[#101828] text-white text-xs font-semibold disabled:opacity-60"
+            >
+              {editingStoryId ? "Update Highlight Story" : "Publish Highlight Story"}
+            </button>
+            {editingStoryId && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingStoryId(undefined);
+                  setStoryForm({
+                    title: "",
+                    slug: "",
+                    monthSlug: "",
+                    category: "Product Launch",
+                    summary: "",
+                    fullStory: "",
+                    location: "",
+                    eventDate: "",
+                    coverImage: "",
+                    gallery: [],
+                    videoAssetId: "",
+                    model3dAssetId: "",
+                    featured: true,
+                    showOnHomepage: true,
+                    status: "published",
+                  });
+                }}
+                className="px-4 h-10 rounded-lg border border-[#E4E8F0] text-xs font-semibold"
+              >
+                Cancel Edit
+              </button>
+            )}
+          </div>
         </form>
       </div>
 
@@ -1184,18 +1410,50 @@ export function AdminHighlightsPage() {
           >
             <div>
               <span className="text-xs font-semibold text-[#C99A2E] uppercase">
-                {item.category} · {item.monthSlug} · {item.status}
+                {item.category} · {item.monthSlug} · {item.status} · {item.gallery.length} gallery photo(s)
               </span>
               <h3 className="font-bold text-[#101828]">{item.title}</h3>
               <p className="text-xs text-[#667085]">{item.summary}</p>
             </div>
-            <button
-              type="button"
-              onClick={() => deleteHighlight({ id: item._id })}
-              className="p-2 text-red-500"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingStoryId(item._id);
+                  setAlbumFolder(item.slug);
+                  setStoryForm({
+                    title: item.title,
+                    slug: item.slug,
+                    monthSlug: item.monthSlug,
+                    category: item.category,
+                    summary: item.summary,
+                    fullStory: item.fullStory,
+                    location: item.location || "",
+                    eventDate: item.eventDate || "",
+                    coverImage: item.coverImage || "",
+                    gallery: item.gallery || [],
+                    videoAssetId: item.videoAssetId || "",
+                    model3dAssetId: item.model3dAssetId || "",
+                    featured: item.featured,
+                    showOnHomepage: item.showOnHomepage,
+                    status: item.status,
+                  });
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="p-2 text-[#101828] hover:bg-[#F5F7FA] rounded"
+                title="Edit Highlight Story"
+              >
+                <Edit3 className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => deleteHighlight({ id: item._id })}
+                className="p-2 text-red-500 hover:bg-red-50 rounded"
+                title="Delete Highlight Story"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         ))}
       </div>
